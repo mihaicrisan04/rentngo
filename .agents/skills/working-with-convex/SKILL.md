@@ -34,7 +34,6 @@ Use Convex's official Agent Skills for Convex work. Do not rely on model memory 
    - `convex`: route unfamiliar Convex tasks.
    - `convex-migrate`: schema changes and backfills on deployed data.
    - `convex-advisor`: performance and cost findings from deployment insights.
-   - `convex-auth`: Convex Auth sign-in only; RentNGo uses Clerk, so do not apply it to the existing auth setup.
    - `convex-create-component`: reusable Convex components.
    - `convex-quickstart`: only for project setup or major integration changes.
 

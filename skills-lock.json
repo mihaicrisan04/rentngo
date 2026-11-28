@@ -17,14 +17,6 @@
       "computedHash": "a2c31fa5eae854df262d6db4a3a49e7a4f92f2a5256a8859acc17c8e4c402ffd",
       "installMode": "copy"
     },
-    "convex-auth": {
-      "source": "convex/agent-skills",
-      "commit": "603f4920e15334e26614dcdca44816a4007ee255",
-      "sourceType": "github",
-      "skillPath": "skills/convex-auth/SKILL.md",
-      "computedHash": "0a69d3635f8cdc04e2e0053bef95a1ef7e52bd06c6a20c1ff92705e0d4142dbb",
-      "installMode": "copy"
-    },
     "convex-create-component": {
       "source": "convex/agent-skills",
       "commit": "603f4920e15334e26614dcdca44816a4007ee255",
