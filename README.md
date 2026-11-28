@@ -13,7 +13,7 @@ bun install
 mise dev
 ```
 
-frontend + backend both start. `mise tasks` lists the rest (deploys, convex, checks).
+frontend + backend both start. 2password needs the `op` CLI and either its service account (`2password service-account status`) or 1password desktop auth. no 1password? put the `.env.tpl` secrets in `.env.local` and run with `NO_1PASSWORD=1` (or just without 2password installed). `mise tasks` lists the rest (deploys, convex, checks).
 
 ## stack
 

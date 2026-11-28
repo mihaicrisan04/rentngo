@@ -1,16 +1,17 @@
 [tools]
 node = "24"
 bun = "1.4.5"
-"npm:vercel" = "65.1.0"
+"npm:vercel" = "65.15.0"
 
 [env]
 _.path = ["node_modules/.bin"]
 VERCEL_ORG_ID = "team_J7QK7V1zDhYikAYG8SzeFSCX"
 VERCEL_PROJECT_ID = "prj_pqfJrYGCubel9SL8OCUAEcdjd5xS"
 
-# Secrets come from 1Password per command (2password, silent via the agents service account).
+# Secrets come from 1Password per command through 2password (silent with the agents service account).
+# with-secrets.sh falls back to .env.local when 2password is missing or NO_1PASSWORD=1.
 [vars]
-with_secrets = "2password env run .env.tpl --"
+with_secrets = "bash scripts/with-secrets.sh"
 with_vercel_token = '2password run --env "VERCEL_TOKEN=op://Agents-macbook/RentNGo Vercel Token/credential" --'
 with_convex_develop_key = '2password run --env "CONVEX_DEPLOY_KEY=op://Agents-macbook/RentNGo Convex Develop Deploy Key/credential" --'
 
@@ -28,23 +29,6 @@ run = "convex dev --until-success"
 [tasks.build]
 alias = "b"
 description = "Build for production"
-sources = [
-  "app/**/*",
-  "components/**/*",
-  "convex/**/*",
-  "hooks/**/*",
-  "lib/**/*",
-  "messages/**/*",
-  "public/**/*",
-  "types/**/*",
-  "i18n.ts",
-  "proxy.ts",
-  "next.config.ts",
-  "package.json",
-  "postcss.config.mjs",
-  "tsconfig.json",
-]
-outputs = [".next/**/*"]
 run = "{{vars.with_secrets}} bun run build"
 
 [tasks.start]

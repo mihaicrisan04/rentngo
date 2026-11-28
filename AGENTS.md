@@ -6,7 +6,7 @@ RentNGo is a Romanian and English car-rental and VIP-transfer platform built wit
 
 - Read this file before changing code. Read `PRD.md` only when the task affects product scope or an item tracked there.
 - Inspect the existing implementation and nearby tests before proposing a new abstraction.
-- Never read `.env*`, credentials, or secret files. Ask for a value if one is required.
+- Never read `.env*`, credentials, or secret files, except the committed `.env.tpl` and `.env.example`. Ask for a value if one is required.
 - Do not manually edit generated files under `convex/_generated/` or `.next/`; use the owning generator when an update is required.
 - Keep unrelated user changes intact. Do not use destructive Git commands.
 
@@ -28,7 +28,7 @@ mise run deploy:prod        # deploy origin/main to rngo.ro (asks first)
 mise run convex:deploy-dev  # push Convex functions to the develop deployment
 ```
 
-Secrets come from 1Password through the `2password` CLI (`bun add -g 2password`), never from files. `.env.tpl` holds `op://` references, and the `dev`, `build`, `start`, `vercel`, `deploy:*` and `convex:*-dev` tasks inject them per command. `.env.local` keeps only the non-secret values listed in `.env.example`. Use the mise tasks rather than the bare `bun run` scripts whenever a command needs a secret. Do not pass `--bun` to Next.js or Convex commands.
+Secrets come from 1Password through the `2password` CLI (`bun add -g 2password`, needs the `op` CLI plus a 2password service account with access to the `Agents-macbook` vault, or desktop auth). `.env.tpl` holds the app's `op://` references, which `scripts/with-secrets.sh` injects into `dev`, `build` and `start`; the `vercel`, `deploy:*` and `convex:*-dev` tasks carry their own references in `mise.toml`. `.env.local` keeps only the non-secret values listed in `.env.example`. Without 2password, or with `NO_1PASSWORD=1`, `dev`, `build` and `start` run without injection and the secrets must be in `.env.local`. Use the mise tasks rather than the bare `bun run` scripts whenever a command needs a secret. Do not pass `--bun` to Next.js or Convex commands.
 
 Run the narrowest relevant check while iterating, then the broader checks affected by the change. Report which checks ran and any pre-existing failures. User-visible frontend changes require desktop and mobile browser verification when browser tooling is available.
 

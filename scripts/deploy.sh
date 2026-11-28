@@ -19,7 +19,7 @@ esac
 
 if [ "$target" = "prod" ] && [ "$confirmed" != "--yes" ]; then
   read -r -p "Deploy origin/main to production (rngo.ro)? [y/N] " answer
-  [ "$answer" = "y" ] || { echo "aborted" >&2; exit 1; }
+  [[ "$answer" =~ ^[Yy] ]] || { echo "aborted" >&2; exit 1; }
 fi
 
 repo_url="$(git -C "$(dirname "$0")/.." remote get-url origin)"
@@ -33,6 +33,8 @@ echo "deploying origin/$branch at $(git rev-parse --short HEAD)" >&2
 if [ "$target" = "prod" ]; then
   vercel deploy --yes --prod
 else
-  url="$(vercel deploy --yes --environment preview --json | jq -r .deployment.url)"
-  vercel alias set "$url" dev.rngo.ro
+  # Agent shells get JSON on stdout and terminals a bare URL; the first *.vercel.app URL is the deployment in both.
+  url="$(vercel deploy --yes --environment preview | grep -oE 'https://[a-z0-9-]+\.vercel\.app' | head -n 1)"
+  [ -n "$url" ] || { echo "could not read the deployment URL from vercel deploy" >&2; exit 1; }
+  vercel alias set "$url" dev.rngo.ro --scope "$VERCEL_ORG_ID"
 fi
