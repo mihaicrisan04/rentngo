@@ -8,6 +8,7 @@ import {
   setConsentStatus,
   CONSENT_GRANTED_EVENT,
 } from "@/lib/referral";
+import { useIsClient } from "@/hooks/use-is-client";
 
 /**
  * Minimal cookie-consent gate (RNGO-26). No consent mechanism existed in the
@@ -19,29 +20,26 @@ import {
  */
 export function CookieConsentBanner() {
   const t = useTranslations("common.consent");
-  const [visible, setVisible] = React.useState(false);
+  // Cookie state is only known client-side; reading it after hydration
+  // avoids a hydration mismatch
+  const isClient = useIsClient();
+  const [dismissed, setDismissed] = React.useState(false);
 
-  // Cookie state is only known client-side; deciding in an effect avoids a
-  // hydration mismatch
-  React.useEffect(() => {
-    setVisible(getConsentStatus() === "unset");
-  }, []);
-
-  if (!visible) return null;
+  if (!isClient || dismissed || getConsentStatus() !== "unset") return null;
 
   const choose = (status: "granted" | "denied") => {
     setConsentStatus(status);
-    setVisible(false);
+    setDismissed(true);
     if (status === "granted") {
       window.dispatchEvent(new Event(CONSENT_GRANTED_EVENT));
     }
   };
 
   return (
-    <div
-      role="dialog"
+    <dialog
+      open
       aria-label={t("title")}
-      className="fixed bottom-0 inset-x-0 z-50 border-t bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/85 p-4"
+      className="fixed bottom-0 inset-x-0 z-50 w-full border-t bg-background/95 text-foreground backdrop-blur supports-[backdrop-filter]:bg-background/85 p-4"
     >
       <div className="container mx-auto flex flex-col sm:flex-row items-start sm:items-center gap-3 max-w-5xl">
         <div className="flex-1 text-sm">
@@ -66,6 +64,6 @@ export function CookieConsentBanner() {
           </Button>
         </div>
       </div>
-    </div>
+    </dialog>
   );
 }

@@ -38,8 +38,6 @@ jobs:
 
       - name: Run ${{ matrix.script }}
         run: bun run ${{ matrix.script }}
-        # oxlint still reports pre-existing errors, so lint reports without gating until they are fixed.
-        continue-on-error: ${{ matrix.script == 'lint' }}
 
   build:
     name: Build

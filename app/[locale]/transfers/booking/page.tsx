@@ -41,6 +41,7 @@ import { getStoredReferral } from "@/lib/referral";
 import { isReferralCodeReason } from "@/lib/pricing";
 import type { PaymentMethod } from "@/lib/checkout-payment-methods";
 import { ConvexError } from "convex/values";
+import { useContactAutofill } from "@/hooks/use-contact-autofill";
 
 interface PersonalInfo {
   name: string;
@@ -128,20 +129,12 @@ export default function TransferBookingPage() {
         : null,
   });
 
-  React.useEffect(() => {
-    if (user && currentUser && isHydrated) {
-      setPersonalInfo((prev) => ({
-        ...prev,
-        name: prev.name || currentUser.name || user.fullName || "",
-        email:
-          prev.email ||
-          currentUser.email ||
-          user.primaryEmailAddress?.emailAddress ||
-          "",
-        phone: prev.phone || currentUser.phone || "",
-      }));
-    }
-  }, [user, currentUser, isHydrated]);
+  useContactAutofill({
+    user,
+    currentUser,
+    enabled: isHydrated,
+    setContact: setPersonalInfo,
+  });
 
   const handleBack = () => {
     router.push(`/${locale}/transfers/vehicles`);

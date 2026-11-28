@@ -111,25 +111,25 @@ export function ModernImageUpload({
   }, []);
 
   // Handle drag events
-  const handleDragOver = useCallback((e: React.DragEvent<HTMLDivElement>) => {
+  const handleDragOver = useCallback((e: React.DragEvent<HTMLElement>) => {
     e.preventDefault();
     e.stopPropagation();
   }, []);
 
-  const handleDragEnter = useCallback((e: React.DragEvent<HTMLDivElement>) => {
+  const handleDragEnter = useCallback((e: React.DragEvent<HTMLElement>) => {
     e.preventDefault();
     e.stopPropagation();
     setIsDragging(true);
   }, []);
 
-  const handleDragLeave = useCallback((e: React.DragEvent<HTMLDivElement>) => {
+  const handleDragLeave = useCallback((e: React.DragEvent<HTMLElement>) => {
     e.preventDefault();
     e.stopPropagation();
     setIsDragging(false);
   }, []);
 
   const handleDrop = useCallback(
-    (e: React.DragEvent<HTMLDivElement>) => {
+    (e: React.DragEvent<HTMLElement>) => {
       e.preventDefault();
       e.stopPropagation();
       setIsDragging(false);
@@ -232,37 +232,39 @@ export function ModernImageUpload({
 
       {/* Drop zone */}
       {files.length === 0 ? (
-        <div
+        <button
+          type="button"
+          disabled={disabled}
           onClick={disabled ? undefined : handleThumbnailClick}
           onDragOver={disabled ? undefined : handleDragOver}
           onDragEnter={disabled ? undefined : handleDragEnter}
           onDragLeave={disabled ? undefined : handleDragLeave}
           onDrop={disabled ? undefined : handleDrop}
           className={cn(
-            "flex h-48 cursor-pointer flex-col items-center justify-center gap-4 rounded-lg border-2 border-dashed border-muted-foreground/25 bg-muted/50 transition-colors",
+            "flex h-48 w-full cursor-pointer flex-col items-center justify-center gap-4 rounded-lg border-2 border-dashed border-muted-foreground/25 bg-muted/50 transition-colors",
             !disabled && "hover:bg-muted hover:border-muted-foreground/40",
             isDragging && !disabled && "border-primary/50 bg-primary/5",
             disabled && "cursor-not-allowed opacity-50",
           )}
         >
-          <div className="rounded-full bg-background p-3 shadow-sm">
+          <span className="rounded-full bg-background p-3 shadow-sm">
             <ImagePlus className="h-6 w-6 text-muted-foreground" />
-          </div>
-          <div className="text-center">
-            <p className="text-sm font-medium">
+          </span>
+          <span className="block text-center">
+            <span className="block text-sm font-medium">
               {disabled ? "Upload disabled" : "Click to select images"}
-            </p>
+            </span>
             {!disabled && (
-              <p className="text-xs text-muted-foreground">
+              <span className="block text-xs text-muted-foreground">
                 or drag and drop files here
-              </p>
+              </span>
             )}
-            <p className="mt-1 text-xs text-muted-foreground">
+            <span className="mt-1 block text-xs text-muted-foreground">
               Max {maxFiles} files, {(maxFileSize / 1024 / 1024).toFixed(0)}MB
               each
-            </p>
-          </div>
-        </div>
+            </span>
+          </span>
+        </button>
       ) : (
         /* File preview grid */
         <div className="space-y-3">

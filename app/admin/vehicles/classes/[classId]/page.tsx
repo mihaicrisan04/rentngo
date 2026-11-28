@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { useQuery, useMutation } from "convex/react";
 import { api } from "@/convex/_generated/api";
 import { Id } from "@/convex/_generated/dataModel";
@@ -100,16 +100,14 @@ export default function VehicleOrderingPage() {
   // Mutation to update vehicle class pricing
   const updateVehicleClass = useMutation(api.vehicleClasses.update);
 
-  // Initialize pricing state when vehicle class data loads
-  useEffect(() => {
-    if (vehicleClass) {
-      setAdditional50kmPrice(String(vehicleClass.additional50kmPrice ?? 5));
-      setTransferBaseFare(String(vehicleClass.transferBaseFare ?? 25));
-      setTransferMultiplier(
-        vehicleClass.transferMultiplier?.toString() ?? "1.0",
-      );
-    }
-  }, [vehicleClass]);
+  // Reset the pricing inputs whenever the vehicle class data (re)loads
+  const [syncedClass, setSyncedClass] = useState<typeof vehicleClass>();
+  if (vehicleClass && vehicleClass !== syncedClass) {
+    setSyncedClass(vehicleClass);
+    setAdditional50kmPrice(String(vehicleClass.additional50kmPrice ?? 5));
+    setTransferBaseFare(String(vehicleClass.transferBaseFare ?? 25));
+    setTransferMultiplier(vehicleClass.transferMultiplier?.toString() ?? "1.0");
+  }
 
   const {
     items,

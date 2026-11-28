@@ -203,6 +203,10 @@ export function formatDistance(km: number): string {
   return `${km} km`;
 }
 
+export function isMapboxConfigured(): boolean {
+  return Boolean(MAPBOX_ACCESS_TOKEN);
+}
+
 export function getMapboxToken(): string {
   if (!MAPBOX_ACCESS_TOKEN) {
     throw new Error("Mapbox access token is not configured");

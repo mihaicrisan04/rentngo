@@ -4,7 +4,7 @@ import { useState } from "react";
 import dynamic from "next/dynamic";
 import { useQuery, useMutation } from "convex/react";
 import { api } from "@/convex/_generated/api";
-import { Id } from "@/convex/_generated/dataModel";
+import type { Doc, Id } from "@/convex/_generated/dataModel";
 import { Button } from "@/components/ui/button";
 import { StatusBadge } from "@/components/shared/status-badge";
 import {
@@ -72,9 +72,11 @@ export function SeasonsTable({ onCreate }: SeasonsTableProps) {
           description: `${seasonName} has been removed.`,
           position: "bottom-right",
         });
-      } catch (error: any) {
+      } catch (error) {
         toast.error("Failed to delete season", {
-          description: error.message || "Please try again later.",
+          description:
+            (error instanceof Error && error.message) ||
+            "Please try again later.",
           position: "bottom-right",
         });
         console.error("Delete error:", error);
@@ -97,9 +99,11 @@ export function SeasonsTable({ onCreate }: SeasonsTableProps) {
             ? setCurrent({ seasonId: previousSeasonId, setBy: "Admin" })
             : clearCurrent(),
       });
-    } catch (error: any) {
+    } catch (error) {
       toast.error("Failed to set current season", {
-        description: error.message || "Please try again later.",
+        description:
+          (error instanceof Error && error.message) ||
+          "Please try again later.",
         position: "bottom-right",
       });
       console.error("Set current error:", error);
@@ -118,21 +122,23 @@ export function SeasonsTable({ onCreate }: SeasonsTableProps) {
             ? setCurrent({ seasonId: previousSeasonId, setBy: "Admin" })
             : Promise.resolve(),
       });
-    } catch (error: any) {
+    } catch (error) {
       toast.error("Failed to clear current season", {
-        description: error.message || "Please try again later.",
+        description:
+          (error instanceof Error && error.message) ||
+          "Please try again later.",
         position: "bottom-right",
       });
       console.error("Clear current error:", error);
     }
   };
 
-  const seasonStatus = (season: any) => {
+  const seasonStatus = (season: Pick<Doc<"seasons">, "_id" | "isActive">) => {
     if (currentSeason?.seasonId === season._id) return "currentSeason";
     return season.isActive ? "active" : "inactive";
   };
 
-  const formatPeriods = (periods: any[]) => {
+  const formatPeriods = (periods: Doc<"seasons">["periods"]) => {
     if (!periods || periods.length === 0) return "No periods defined";
 
     return periods.map((period, index) => (
