@@ -13,25 +13,24 @@ export default internalMutation({
     let updated = 0;
 
     for (const blog of blogs) {
-      const raw = blog as any;
       // Skip if already migrated
-      if (raw.title_ro !== undefined) continue;
+      if (blog.title_ro !== undefined) continue;
 
       await ctx.db.patch(blog._id, {
-        title_ro: raw.title ?? "",
-        title_en: raw.title ?? "",
-        description_ro: raw.description ?? "",
-        description_en: raw.description ?? "",
-        content_ro: raw.content ?? "",
-        content_en: raw.content ?? "",
-        readingTime_ro: raw.readingTime,
-        readingTime_en: raw.readingTime,
+        title_ro: blog.title ?? "",
+        title_en: blog.title ?? "",
+        description_ro: blog.description ?? "",
+        description_en: blog.description ?? "",
+        content_ro: blog.content ?? "",
+        content_en: blog.content ?? "",
+        readingTime_ro: blog.readingTime,
+        readingTime_en: blog.readingTime,
         // Clear old fields
         title: undefined,
         description: undefined,
         content: undefined,
         readingTime: undefined,
-      } as any);
+      });
       updated++;
     }
 

@@ -26,6 +26,8 @@ import {
   LocationSuggestion,
 } from "@/lib/mapbox";
 
+const MIN_QUERY_LENGTH = 2;
+
 export interface LocationData {
   address: string;
   coordinates: {
@@ -73,12 +75,16 @@ export function MapboxLocationSearch({
 
   const accessToken = process.env.NEXT_PUBLIC_MAPBOX_ACCESS_TOKEN || "";
 
-  React.useEffect(() => {
-    if (searchValue.length < 2) {
+  const changeSearchValue = React.useCallback((next: string) => {
+    setSearchValue(next);
+    if (next.length < MIN_QUERY_LENGTH) {
       setSuggestions([]);
       setLoading(false);
-      return;
     }
+  }, []);
+
+  React.useEffect(() => {
+    if (searchValue.length < MIN_QUERY_LENGTH) return;
 
     // Stale-response guard: without it, fast typing over a slow network can
     // resolve requests out of order and display suggestions for an older
@@ -143,17 +149,15 @@ export function MapboxLocationSearch({
       }
 
       setOpen(false);
-      setSearchValue("");
-      setSuggestions([]);
+      changeSearchValue("");
     },
-    [locale, onSelect, t, getSessionToken],
+    [locale, onSelect, t, getSessionToken, changeSearchValue],
   );
 
   const handleClear = React.useCallback(() => {
     onSelect(null);
-    setSearchValue("");
-    setSuggestions([]);
-  }, [onSelect]);
+    changeSearchValue("");
+  }, [onSelect, changeSearchValue]);
 
   if (!accessToken) {
     return (
@@ -197,7 +201,6 @@ export function MapboxLocationSearch({
           <Button
             id={id}
             variant="outline"
-            role="combobox"
             aria-expanded={open}
             disabled={disabled}
             className={cn(
@@ -224,27 +227,29 @@ export function MapboxLocationSearch({
             <CommandInput
               placeholder={t("locationSearchPlaceholder")}
               value={searchValue}
-              onValueChange={setSearchValue}
+              onValueChange={changeSearchValue}
               className="truncate"
             />
             <CommandList>
-              {loading && searchValue.length >= 2 && (
+              {loading && searchValue.length >= MIN_QUERY_LENGTH && (
                 <div className="py-6 text-center text-sm text-muted-foreground">
                   {t("searchingLocations")}
                 </div>
               )}
 
               {!loading &&
-                searchValue.length >= 2 &&
+                searchValue.length >= MIN_QUERY_LENGTH &&
                 suggestions.length === 0 && (
                   <CommandEmpty>{t("noLocationsFound")}</CommandEmpty>
                 )}
 
-              {!loading && searchValue.length > 0 && searchValue.length < 2 && (
-                <div className="py-6 text-center text-sm text-muted-foreground">
-                  {t("minimumCharacters")}
-                </div>
-              )}
+              {!loading &&
+                searchValue.length > 0 &&
+                searchValue.length < MIN_QUERY_LENGTH && (
+                  <div className="py-6 text-center text-sm text-muted-foreground">
+                    {t("minimumCharacters")}
+                  </div>
+                )}
 
               {!loading && suggestions.length > 0 && (
                 <CommandGroup>

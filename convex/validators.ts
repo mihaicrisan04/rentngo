@@ -1,4 +1,4 @@
-import { v } from "convex/values";
+import { v, type Infer } from "convex/values";
 
 // Shared enum validators — the single source of truth for the literal sets
 // used by convex/schema.ts and the function modules; everything else imports
@@ -54,3 +54,19 @@ export const additionalChargeCodeValidator = v.union(
   v.literal("childSeat5to12"),
   v.literal("extraKm"),
 );
+
+// Admin "Send Email" templates; the tuple also feeds the dialog's form schema
+export const CUSTOMER_MESSAGE_EMAIL_TYPES = [
+  "confirmation",
+  "modification",
+  "cancellation",
+  "reminder",
+] as const;
+
+export const customerMessageEmailTypeValidator = v.union(
+  ...CUSTOMER_MESSAGE_EMAIL_TYPES.map((type) => v.literal(type)),
+);
+
+export type CustomerMessageEmailType = Infer<
+  typeof customerMessageEmailTypeValidator
+>;

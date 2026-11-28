@@ -226,6 +226,9 @@ export function DateTimePicker({
                 minDate ?? (today && new Date(today.getFullYear(), 0))
               }
               endMonth={today && new Date(today.getFullYear() + 20, 11)}
+              // Moves focus onto the selected day when the popover opens,
+              // which is the expected keyboard flow for a date picker
+              // oxlint-disable-next-line jsx-a11y/no-autofocus
               autoFocus
             />
           </PopoverContent>

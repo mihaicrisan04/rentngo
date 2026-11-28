@@ -72,9 +72,9 @@ export default function PrivacyPolicyPage() {
             privință.
           </p>
           <p>
-            Atunci când vă prelucrăm datele cu caracter personal, noi, Rent'n Go
-            Prodexa S.R.L., acționăm în calitate de operator în conformitate cu
-            prevederile GDPR.
+            Atunci când vă prelucrăm datele cu caracter personal, noi,
+            Rent&apos;n Go Prodexa S.R.L., acționăm în calitate de operator în
+            conformitate cu prevederile GDPR.
           </p>
           <p>
             Pentru orice aspect cu privire la prelucrarea datelor cu caracter
@@ -391,9 +391,9 @@ export default function PrivacyPolicyPage() {
             recunoscute de Comisia Europeană ca asigurând un nivel corespunzător
             de protecție. În acest caz, transferurile se vor face pe baza
             clauzelor standard de protecție a datelor adoptate de Comisia
-            Europeană (denumite în continuare "Acorduri privind Transferul de
-            Date") precum și pe baza altor garanții adecvate recunoscute de
-            Regulamentul General privind Protecția Datelor.
+            Europeană (denumite în continuare &quot;Acorduri privind Transferul
+            de Date&quot;) precum și pe baza altor garanții adecvate recunoscute
+            de Regulamentul General privind Protecția Datelor.
           </p>
           <p>
             Vă asigurăm că veți fi informat în prealabil despre orice operațiune
@@ -499,7 +499,7 @@ export default function PrivacyPolicyPage() {
             </li>
             <li>
               <strong>
-                Dreptul la ștergerea datelor („dreptul de a fi uitat")
+                Dreptul la ștergerea datelor („dreptul de a fi uitat&quot;)
               </strong>{" "}
               - înseamnă că aveți dreptul de a solicita ștergerea datelor cu
               caracter personal, fără întârzieri nejustificate, în cazul în care

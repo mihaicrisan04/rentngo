@@ -1,4 +1,9 @@
-import { mutation, query, type MutationCtx } from "./_generated/server";
+import {
+  internalQuery,
+  mutation,
+  query,
+  type MutationCtx,
+} from "./_generated/server";
 import { ConvexError, v } from "convex/values";
 import {
   paginationOptsValidator,
@@ -162,6 +167,14 @@ async function refundWalletCredit(
     await ctx.db.patch(reservationId, { walletCreditApplied: undefined });
   }
 }
+
+const formatEmailDate = (timestamp: number) =>
+  new Date(timestamp).toLocaleDateString("en-GB", {
+    year: "numeric",
+    month: "long",
+    day: "numeric",
+    timeZone: "Europe/Bucharest",
+  });
 
 // --- CREATE ---
 export const createReservation = mutation({
@@ -513,19 +526,6 @@ export const createReservation = mutation({
       // Minting the booker's own referral code needs the database, so it
       // happens here rather than in the email action.
       const referral = await referralBlockForBooker(ctx, currentUser?._id);
-      // Format dates for email
-      const timeZone = "Europe/Bucharest";
-      const startDateString = new Date(args.startDate).toLocaleDateString(
-        "en-GB",
-        { year: "numeric", month: "long", day: "numeric", timeZone },
-      );
-      const endDateString = new Date(args.endDate).toLocaleDateString("en-GB", {
-        year: "numeric",
-        month: "long",
-        day: "numeric",
-        timeZone,
-      });
-
       await ctx.scheduler.runAfter(
         0,
         internal.emails.sendReservationConfirmationEmail,
@@ -534,8 +534,8 @@ export const createReservation = mutation({
           customerInfo: args.customerInfo,
           vehicleInfo: args.vehicleInfo,
           rentalDetails: {
-            startDate: startDateString,
-            endDate: endDateString,
+            startDate: formatEmailDate(args.startDate),
+            endDate: formatEmailDate(args.endDate),
             pickupTime: args.pickupTime,
             restitutionTime: args.restitutionTime,
             pickupLocation: args.pickupLocation,
@@ -609,6 +609,49 @@ export const getReservationById = query({
         throw new Error("Authentication required to view this reservation.");
       }
     }
+  },
+});
+
+/**
+ * Admin-only: everything the manual "Send Email" action needs, resolved
+ * server-side so the recipient and summary come from the stored booking.
+ */
+export const getCustomerEmailContext = internalQuery({
+  args: { reservationId: v.id("reservations") },
+  returns: v.object({
+    customerEmail: v.string(),
+    summary: v.object({
+      reference: v.string(),
+      vehicle: v.string(),
+      dates: v.string(),
+      pickup: v.string(),
+      return: v.string(),
+      totalPrice: v.number(),
+    }),
+  }),
+  handler: async (ctx, args) => {
+    await requireAdmin(ctx);
+
+    const reservation = await ctx.db.get(args.reservationId);
+    if (!reservation) {
+      throw new ConvexError("Reservation not found");
+    }
+    const vehicle = await ctx.db.get(reservation.vehicleId);
+    const vehicleName = vehicle
+      ? `${vehicle.make} ${vehicle.model}${vehicle.year ? ` (${vehicle.year})` : ""}`
+      : "Vehicle unavailable";
+
+    return {
+      customerEmail: reservation.customerInfo.email,
+      summary: {
+        reference: String(reservation.reservationNumber ?? reservation._id),
+        vehicle: vehicleName,
+        dates: `${formatEmailDate(reservation.startDate)} - ${formatEmailDate(reservation.endDate)}`,
+        pickup: `${reservation.pickupLocation} at ${reservation.pickupTime}`,
+        return: `${reservation.restitutionLocation} at ${reservation.restitutionTime}`,
+        totalPrice: reservation.totalPrice,
+      },
+    };
   },
 });
 

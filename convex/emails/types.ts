@@ -1,5 +1,6 @@
 // Email types for Convex email actions
 // Duplicated from types/email.ts to work within Convex Node actions
+import type { CustomerMessageEmailType } from "../validators";
 
 export interface CustomerInfo {
   name: string;
@@ -127,4 +128,18 @@ export interface TransferEmailData {
   paymentMethod: "cash_on_delivery" | "card_on_delivery" | "card_online";
   referral?: ReferralEmailBlockData;
   locale?: "en" | "ro";
+}
+
+export interface CustomerMessageEmailData {
+  emailType: CustomerMessageEmailType;
+  subject: string;
+  message: string;
+  summary: {
+    reference: string;
+    vehicle: string;
+    dates: string;
+    pickup: string;
+    return: string;
+    totalPrice: number;
+  };
 }

@@ -7,7 +7,7 @@ import rehypeHighlight from "rehype-highlight";
 import rehypeSlug from "rehype-slug";
 import rehypeAutolinkHeadings from "rehype-autolink-headings";
 import { useEffect, useState } from "react";
-import { useMDXComponents } from "@/mdx-components";
+import { getMdxComponents } from "./mdx-components";
 import { BlogImage } from "./blog-image";
 
 interface BlogContentProps {
@@ -18,7 +18,7 @@ export function BlogContent({ content }: BlogContentProps) {
   const [mdxSource, setMdxSource] = useState<MDXRemoteSerializeResult | null>(
     null,
   );
-  const components = useMDXComponents({ BlogImage });
+  const components = getMdxComponents({ BlogImage });
 
   useEffect(() => {
     const processContent = async () => {

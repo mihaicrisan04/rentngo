@@ -1,8 +1,9 @@
 "use client";
 
+import { useId } from "react";
 import { useQuery, useMutation } from "convex/react";
 import { api } from "@/convex/_generated/api";
-import { Id } from "@/convex/_generated/dataModel";
+import type { Doc, Id } from "@/convex/_generated/dataModel";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -23,6 +24,7 @@ import { toast } from "sonner";
 import { CalendarDays, TrendingUp, TrendingDown, Minus } from "lucide-react";
 
 export function CurrentSeasonSelector() {
+  const seasonSelectId = useId();
   const seasons = useQuery(api.seasons.getActive);
   const currentSeason = useQuery(api.seasons.getCurrent);
   const setCurrent = useMutation(api.seasons.setCurrent);
@@ -37,9 +39,11 @@ export function CurrentSeasonSelector() {
         description: `${selectedSeason?.name} is now the active season.`,
         position: "bottom-right",
       });
-    } catch (error: any) {
+    } catch (error) {
       toast.error("Failed to set current season", {
-        description: error.message || "Please try again later.",
+        description:
+          (error instanceof Error && error.message) ||
+          "Please try again later.",
         position: "bottom-right",
       });
       console.error("Set current error:", error);
@@ -53,9 +57,11 @@ export function CurrentSeasonSelector() {
         description: "Reverted to base pricing (no season active).",
         position: "bottom-right",
       });
-    } catch (error: any) {
+    } catch (error) {
       toast.error("Failed to clear current season", {
-        description: error.message || "Please try again later.",
+        description:
+          (error instanceof Error && error.message) ||
+          "Please try again later.",
         position: "bottom-right",
       });
       console.error("Clear current error:", error);
@@ -98,7 +104,7 @@ export function CurrentSeasonSelector() {
     };
   };
 
-  const formatPeriods = (periods: any[]) => {
+  const formatPeriods = (periods: Doc<"seasons">["periods"]) => {
     if (!periods || periods.length === 0) return "No periods defined";
 
     return periods.map((period, index) => (
@@ -205,12 +211,14 @@ export function CurrentSeasonSelector() {
           ) : (
             <div className="space-y-4">
               <div>
-                <label className="text-sm font-medium">Select Season</label>
+                <label htmlFor={seasonSelectId} className="text-sm font-medium">
+                  Select Season
+                </label>
                 <Select
                   value={currentSeason?.seasonId || ""}
                   onValueChange={handleSetCurrent}
                 >
-                  <SelectTrigger className="w-full">
+                  <SelectTrigger id={seasonSelectId} className="w-full">
                     <SelectValue placeholder="Choose a season to activate" />
                   </SelectTrigger>
                   <SelectContent>

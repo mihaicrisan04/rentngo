@@ -1,4 +1,7 @@
+import type { Doc } from "../_generated/dataModel";
 import { internalMutation } from "../_generated/server";
+
+type LegacyVehicle = Doc<"vehicles"> & { class?: string };
 
 /**
  * Migration to clear the deprecated `class` field from all vehicles.
@@ -12,9 +15,10 @@ export default internalMutation({
     const vehicles = await ctx.db.query("vehicles").collect();
     let updated = 0;
 
-    for (const vehicle of vehicles) {
-      if ((vehicle as any).class !== undefined) {
-        await ctx.db.patch(vehicle._id, { class: undefined } as any);
+    for (const vehicle of vehicles as LegacyVehicle[]) {
+      if (vehicle.class !== undefined) {
+        const clearClass: Partial<LegacyVehicle> = { class: undefined };
+        await ctx.db.patch(vehicle._id, clearClass);
         updated++;
       }
     }

@@ -12,6 +12,7 @@ import { PublicLayout } from "@/components/layout/public-layout";
 import { CookieConsentBanner } from "@/components/shared/consent/cookie-consent-banner";
 import { QuickContactBubbles } from "@/components/shared/contact/quick-contact-bubbles";
 import { ReferralCapture } from "@/components/shared/referral/referral-capture";
+import { COMPANY } from "@/lib/company";
 import { IS_PRODUCTION_DEPLOYMENT } from "@/lib/env";
 import { locales, isLocale } from "@/i18n";
 
@@ -20,7 +21,7 @@ export function generateStaticParams() {
 }
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://rngo.ro"),
+  metadataBase: new URL(COMPANY.baseUrl),
   title: {
     default: "Rent'n Go Cluj-Napoca | Masini de Inchiriat",
     template: "%s | Rent'n Go Cluj-Napoca",
@@ -58,7 +59,7 @@ export const metadata: Metadata = {
     type: "website",
     locale: "ro_RO",
     alternateLocale: ["en_US"],
-    url: "https://rngo.ro",
+    url: COMPANY.baseUrl,
     siteName: "Rent'n Go Cluj-Napoca",
     title: "Rent'n Go Cluj-Napoca | Masini de Inchiriat",
     description:

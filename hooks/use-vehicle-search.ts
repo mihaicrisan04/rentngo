@@ -4,6 +4,7 @@ import {
   applySearchUpdates,
   SearchData,
 } from "@/lib/search-storage";
+import { useIsClient } from "@/hooks/use-is-client";
 
 interface UseVehicleSearchOptions {
   persist?: "always" | "onUpdate";
@@ -22,6 +23,7 @@ interface UseVehicleSearchReturn {
 export function useVehicleSearch({
   persist = "always",
 }: UseVehicleSearchOptions = {}): UseVehicleSearchReturn {
+  const isClient = useIsClient();
   // Initialize with defaults to avoid hydration issues
   const [searchState, setSearchState] = useState<
     SearchData & { isHydrated: boolean }
@@ -37,15 +39,13 @@ export function useVehicleSearch({
   const [hasUserUpdate, setHasUserUpdate] = useState(false);
 
   // Load initial state from localStorage after hydration
-  useEffect(() => {
-    const storedData = searchStorage.load();
-
-    setSearchState((prev) => ({
-      ...prev,
-      ...storedData,
+  if (isClient && !searchState.isHydrated) {
+    setSearchState({
+      ...searchState,
+      ...searchStorage.load(),
       isHydrated: true,
-    }));
-  }, []);
+    });
+  }
 
   // Save to localStorage when search criteria changes (only after hydration,
   // and only after an explicit user update when persist is "onUpdate")

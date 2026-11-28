@@ -128,13 +128,12 @@ Historical implementation plans live under `.agents/plans/`. Check Linear before
 
 ## Planned Tasks — Other
 
-| Priority | Task                        | Description                                                                      |
-| -------- | --------------------------- | -------------------------------------------------------------------------------- |
-| P2       | Copy & Content Update       | Review translations for tone, grammar, consistency                               |
-| P3       | Time Picker Dark Theme Fix  | White-on-white text on Windows in dark mode                                      |
-| P3.2     | Lazy State Initialization   | Use function form for useState with expensive initial values                     |
-| P3.3     | Functional setState Updates | Use functional setState for stable callbacks and prevent stale closures          |
-| P4       | Turbopack Migration         | Remove --webpack flag once @next/mdx supports rehype/remark plugins in Turbopack |
+| Priority | Task                        | Description                                                             |
+| -------- | --------------------------- | ----------------------------------------------------------------------- |
+| P2       | Copy & Content Update       | Review translations for tone, grammar, consistency                      |
+| P3       | Time Picker Dark Theme Fix  | White-on-white text on Windows in dark mode                             |
+| P3.2     | Lazy State Initialization   | Use function form for useState with expensive initial values            |
+| P3.3     | Functional setState Updates | Use functional setState for stable callbacks and prevent stale closures |
 
 ---
 

@@ -57,26 +57,24 @@ export function AffiliateSettingsCard() {
 
   // Populate the form once from the server values; afterwards the admin's
   // in-progress edits win over reactive refetches
-  React.useEffect(() => {
-    if (settings && !hydrated) {
-      setEnabled(settings.enabled);
-      setWindowDays(String(settings.attributionWindowDays));
-      setDiscountType(settings.referredDiscountType);
-      setDiscountValue(String(settings.referredDiscountValue));
-      setTiers(
-        settings.tiers.map((tier) => ({
-          minConversions: String(tier.minConversions),
-          rewardPercent: String(tier.rewardPercent),
-          name: tier.name ?? "",
-        })),
-      );
-      setMaxRedemptionPercent(String(settings.maxRedemptionPercent));
-      setCreditValidityMonths(String(settings.creditValidityMonths));
-      setAutoApprove(settings.autoApproveOnCompletion);
-      setFirstRentalOnly(settings.referredFirstRentalOnly);
-      setHydrated(true);
-    }
-  }, [settings, hydrated]);
+  if (settings && !hydrated) {
+    setEnabled(settings.enabled);
+    setWindowDays(String(settings.attributionWindowDays));
+    setDiscountType(settings.referredDiscountType);
+    setDiscountValue(String(settings.referredDiscountValue));
+    setTiers(
+      settings.tiers.map((tier) => ({
+        minConversions: String(tier.minConversions),
+        rewardPercent: String(tier.rewardPercent),
+        name: tier.name ?? "",
+      })),
+    );
+    setMaxRedemptionPercent(String(settings.maxRedemptionPercent));
+    setCreditValidityMonths(String(settings.creditValidityMonths));
+    setAutoApprove(settings.autoApproveOnCompletion);
+    setFirstRentalOnly(settings.referredFirstRentalOnly);
+    setHydrated(true);
+  }
 
   const handleSave = async () => {
     const parsedTiers: AffiliateTier[] = tiers.map((tier) => ({

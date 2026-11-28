@@ -1,9 +1,9 @@
 import { Metadata } from "next";
+import { COMPANY } from "@/lib/company";
 
-const BASE_URL = "https://rngo.ro";
 const SITE_NAME = "Rent'n Go Cluj-Napoca";
 const DEFAULT_OG_IMAGE = {
-  url: `${BASE_URL}/logo.png`,
+  url: COMPANY.logoUrl,
   width: 1200,
   height: 630,
   alt: "Rent'n Go Cluj-Napoca",
@@ -50,7 +50,7 @@ export function buildMetadata({
   const currentPath = typeof path === "string" ? path : localized(path, locale);
   const roPath = typeof path === "string" ? path : path.ro;
   const enPath = typeof path === "string" ? path : path.en;
-  const url = `${BASE_URL}/${locale}${currentPath}`;
+  const url = `${COMPANY.baseUrl}/${locale}${currentPath}`;
   const ogImage = image ?? DEFAULT_OG_IMAGE;
 
   return {
@@ -65,9 +65,9 @@ export function buildMetadata({
     alternates: {
       canonical: url,
       languages: {
-        "ro-RO": `${BASE_URL}/ro${roPath}`,
-        "en-US": `${BASE_URL}/en${enPath}`,
-        "x-default": `${BASE_URL}/ro${roPath}`,
+        "ro-RO": `${COMPANY.baseUrl}/ro${roPath}`,
+        "en-US": `${COMPANY.baseUrl}/en${enPath}`,
+        "x-default": `${COMPANY.baseUrl}/ro${roPath}`,
       },
     },
     openGraph: {

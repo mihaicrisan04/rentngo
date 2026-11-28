@@ -39,6 +39,7 @@ import { isReferralCodeReason } from "@/lib/pricing";
 import { useTranslations, useLocale } from "next-intl";
 import { toast } from "sonner";
 import { ConvexError } from "convex/values";
+import { useIsClient } from "@/hooks/use-is-client";
 
 function ReservationPageContent() {
   const searchParams = useSearchParams();
@@ -53,21 +54,28 @@ function ReservationPageContent() {
   // means a later ro↔en locale switch — which drops query params — reads the
   // selection back from storage instead of losing it. Session (not local)
   // storage keeps each tab's pick isolated.
+  const vehicleIdFromUrl = searchParams.get(
+    "vehicleId",
+  ) as Id<"vehicles"> | null;
+  const isClient = useIsClient();
+  // Resolved once per URL and then kept, so clearing storage after a
+  // successful booking doesn't blank the page before navigation
   const [vehicleId, setVehicleId] = React.useState<Id<"vehicles"> | null>(null);
-  const [vehicleIdReady, setVehicleIdReady] = React.useState(false);
+  const [resolvedFor, setResolvedFor] = React.useState<URLSearchParams | null>(
+    null,
+  );
+  if (isClient && resolvedFor !== searchParams) {
+    setResolvedFor(searchParams);
+    setVehicleId(vehicleIdFromUrl ?? reservationVehicle.get());
+  }
+  const vehicleIdReady = resolvedFor !== null;
 
   React.useEffect(() => {
-    const fromUrl = searchParams.get("vehicleId") as Id<"vehicles"> | null;
-    if (fromUrl) {
-      reservationVehicle.set(fromUrl);
-      setVehicleId(fromUrl);
-      // Drop the param so the URL is a bare /reservation from here on.
-      window.history.replaceState(null, "", window.location.pathname);
-    } else {
-      setVehicleId(reservationVehicle.get());
-    }
-    setVehicleIdReady(true);
-  }, [searchParams]);
+    if (!vehicleIdFromUrl) return;
+    reservationVehicle.set(vehicleIdFromUrl);
+    // Drop the param so the URL is a bare /reservation from here on.
+    window.history.replaceState(null, "", window.location.pathname);
+  }, [vehicleIdFromUrl]);
 
   // All form state, localStorage persistence, Clerk autofill and validation
   const {

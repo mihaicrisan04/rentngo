@@ -4,7 +4,7 @@ import ConvexClientProvider from "@/components/shared/providers/convex-client-pr
 import { ClerkProvider } from "@clerk/nextjs";
 import { ThemeProvider } from "next-themes";
 import { Toaster } from "@/components/ui/sonner";
-import { NextIntlClientProvider } from "next-intl";
+import { NextIntlClientProvider, type AbstractIntlMessages } from "next-intl";
 
 // next-themes' anti-flash script only needs to run from the server HTML.
 // React 19 warns when it renders an executable <script> on the client (e.g. the
@@ -42,7 +42,7 @@ export function LocaleProviders({
 }: {
   children: React.ReactNode;
   locale: string;
-  messages: any;
+  messages: AbstractIntlMessages;
 }) {
   return (
     <NextIntlClientProvider

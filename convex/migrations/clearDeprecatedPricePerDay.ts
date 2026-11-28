@@ -1,4 +1,7 @@
+import type { Doc } from "../_generated/dataModel";
 import { internalMutation } from "../_generated/server";
+
+type LegacyVehicle = Doc<"vehicles"> & { pricePerDay?: number };
 
 /**
  * Migration to clear the deprecated `pricePerDay` field from all vehicles.
@@ -14,18 +17,22 @@ export default internalMutation({
     let migrated = 0;
     let created = 0;
 
-    for (const vehicle of vehicles) {
+    for (const vehicle of vehicles as LegacyVehicle[]) {
       // If no pricingTiers, create from pricePerDay
       if (!vehicle.pricingTiers || vehicle.pricingTiers.length === 0) {
-        const price = (vehicle as any).pricePerDay || 50;
-        await ctx.db.patch(vehicle._id, {
+        const price = vehicle.pricePerDay || 50;
+        const tiersFromLegacyPrice: Partial<LegacyVehicle> = {
           pricingTiers: [{ minDays: 1, maxDays: 365, pricePerDay: price }],
           pricePerDay: undefined,
-        } as any);
+        };
+        await ctx.db.patch(vehicle._id, tiersFromLegacyPrice);
         created++;
-      } else if ((vehicle as any).pricePerDay !== undefined) {
+      } else if (vehicle.pricePerDay !== undefined) {
         // Has tiers, just clear legacy field
-        await ctx.db.patch(vehicle._id, { pricePerDay: undefined } as any);
+        const clearPricePerDay: Partial<LegacyVehicle> = {
+          pricePerDay: undefined,
+        };
+        await ctx.db.patch(vehicle._id, clearPricePerDay);
         migrated++;
       }
     }

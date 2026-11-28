@@ -1,4 +1,5 @@
 import { Metadata } from "next";
+import { COMPANY } from "@/lib/company";
 import { buildMetadata, jsonLdScriptContent } from "@/lib/metadata";
 import { buildTransferServiceSchema } from "@/lib/structured-data";
 
@@ -28,7 +29,7 @@ export async function generateMetadata({
       en: "cluj airport transfer, transport cluj-napoca, vip transfer cluj, transfer services cluj, airport pickup cluj",
     },
     image: {
-      url: "https://rngo.ro/og-transfers.png",
+      url: `${COMPANY.baseUrl}/og-transfers.png`,
       width: 1376,
       height: 768,
       alt: "Rent'n Go - Transfer Services Cluj-Napoca",

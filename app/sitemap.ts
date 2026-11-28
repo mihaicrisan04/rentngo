@@ -1,9 +1,10 @@
 import { MetadataRoute } from "next";
-import { fetchQuery } from "convex/nextjs";
+import { cacheLife, cacheTag } from "next/cache";
+import { BLOG_POSTS_CACHE_TAG } from "@/lib/cache-tags";
+import { fetchStaticQuery } from "@/lib/convex-static";
 import { api } from "@/convex/_generated/api";
+import { COMPANY } from "@/lib/company";
 import { carsPathWithoutLocale } from "@/lib/localized-routes";
-
-const BASE_URL = "https://rngo.ro";
 
 interface LocalizedPaths {
   ro: string;
@@ -36,8 +37,8 @@ function bilingualEntry(
     priority: number;
   },
 ): MetadataRoute.Sitemap {
-  const roUrl = `${BASE_URL}/ro${paths.ro}`;
-  const enUrl = `${BASE_URL}/en${paths.en}`;
+  const roUrl = `${COMPANY.baseUrl}/ro${paths.ro}`;
+  const enUrl = `${COMPANY.baseUrl}/en${paths.en}`;
   const alternates = {
     languages: { "ro-RO": roUrl, "en-US": enUrl, "x-default": roUrl },
   };
@@ -45,9 +46,12 @@ function bilingualEntry(
 }
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  "use cache";
+  cacheLife("hours");
+  cacheTag(BLOG_POSTS_CACHE_TAG);
   const [blogSlugs, vehicles] = await Promise.all([
-    fetchQuery(api.blogs.getAlternateSlugs),
-    fetchQuery(api.vehicles.getAllVehicles),
+    fetchStaticQuery(api.blogs.getAlternateSlugs),
+    fetchStaticQuery(api.vehicles.getAllVehicles),
   ]);
 
   const blogUrls = blogSlugs.flatMap((blog) =>

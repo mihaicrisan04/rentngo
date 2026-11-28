@@ -1,6 +1,8 @@
 import { lstat, readFile, readdir, readlink } from "node:fs/promises";
 import path from "node:path";
 
+import { isConvexSkillName, readKeptConvexSkills } from "./convex-skills";
+
 const root = process.cwd();
 const errors: string[] = [];
 
@@ -22,23 +24,13 @@ async function requireSymlink(relativePath: string, expectedTarget: string) {
 await requireSymlink("CLAUDE.md", "AGENTS.md");
 await requireSymlink(".claude/plans", "../.agents/plans");
 
-const lock = JSON.parse(
-  await readFile(path.join(root, "skills-lock.json"), "utf8"),
-) as {
-  skills: Record<string, unknown>;
-};
-
+const keptConvexSkills = await readKeptConvexSkills(root);
 const requiredSkills = [
   "agent-browser",
   "dia-browser",
   "working-with-convex",
   "working-with-plans",
-  "convex",
-  "convex-create-component",
-  "convex-migration-helper",
-  "convex-performance-audit",
-  "convex-quickstart",
-  "convex-setup-auth",
+  ...keptConvexSkills,
 ];
 
 for (const skill of requiredSkills) {
@@ -69,12 +61,19 @@ for (const skill of installedSkills) {
   );
 }
 
-for (const skill of requiredSkills.filter((name) =>
-  name.startsWith("convex"),
-)) {
-  if (!(skill in lock.skills)) {
-    errors.push(`${skill} is missing from skills-lock.json`);
-  }
+for (const skill of installedSkills.filter(isConvexSkillName)) {
+  errors.push(
+    `.agents/skills/${skill} is a Convex skill not kept in skills-lock.json; remove it`,
+  );
+}
+
+const convexConfig = JSON.parse(
+  await readFile(path.join(root, "convex.json"), "utf8"),
+) as { aiFiles?: { skills?: { agents?: string[] } } };
+if (convexConfig.aiFiles?.skills?.agents?.length !== 0) {
+  errors.push(
+    "convex.json must set aiFiles.skills.agents to [] so Convex does not reinstall every skill",
+  );
 }
 
 const activePlansPath = path.join(root, ".agents/plans/active");

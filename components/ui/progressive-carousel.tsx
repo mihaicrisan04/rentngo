@@ -3,6 +3,7 @@ import React, {
   useContext,
   useState,
   useEffect,
+  useMemo,
   useRef,
   ReactNode,
   FC,
@@ -66,6 +67,18 @@ export const useProgressSliderContext = (): ProgressSliderContextType => {
   return context;
 };
 
+function getSliderValues(children: ReactNode): string[] {
+  const content = React.Children.toArray(children).find(
+    (child) => (child as React.ReactElement).type === SliderContent,
+  ) as React.ReactElement<SliderContentProps> | undefined;
+  if (!content?.props) return [];
+
+  return React.Children.toArray(content.props.children).map(
+    (child) =>
+      (child as React.ReactElement<SliderWrapperProps>).props.value as string,
+  );
+}
+
 export const ProgressSlider: FC<ProgressSliderProps> = ({
   children,
   duration = 5000,
@@ -78,26 +91,44 @@ export const ProgressSlider: FC<ProgressSliderProps> = ({
   const [progress, setProgress] = useState<number>(0);
   const [isFastForward, setIsFastForward] = useState<boolean>(false);
   const frame = useRef<number>(0);
-  const firstFrameTime = useRef<number>(performance.now());
+  const firstFrameTime = useRef<number>(0);
   const targetValue = useRef<string | null>(null);
-  const [sliderValues, setSliderValues] = useState<string[]>([]);
+  const fastForwardFrom = useRef<number>(0);
+
+  const sliderValues = useMemo(() => getSliderValues(children), [children]);
 
   useEffect(() => {
-    const getChildren = React.Children.toArray(children).find(
-      (child) => (child as React.ReactElement).type === SliderContent,
-    ) as React.ReactElement<SliderContentProps> | undefined;
+    const animate = (now: number) => {
+      const currentDuration = isFastForward ? fastDuration : duration;
+      const elapsedTime = now - firstFrameTime.current;
+      const timeFraction = elapsedTime / currentDuration;
 
-    if (getChildren && getChildren.props) {
-      const values = React.Children.toArray(getChildren.props.children).map(
-        (child) =>
-          (child as React.ReactElement<SliderWrapperProps>).props
-            .value as string,
-      );
-      setSliderValues(values);
-    }
-  }, [children]);
+      if (timeFraction <= 1) {
+        const from = fastForwardFrom.current;
+        setProgress(
+          isFastForward
+            ? from + (100 - from) * timeFraction
+            : timeFraction * 100,
+        );
+        frame.current = requestAnimationFrame(animate);
+      } else {
+        if (isFastForward) {
+          setIsFastForward(false);
+          if (targetValue.current !== null) {
+            setActive(targetValue.current);
+            targetValue.current = null;
+          }
+        } else {
+          // Move to the next slide
+          const currentIndex = sliderValues.indexOf(active);
+          const nextIndex = (currentIndex + 1) % sliderValues.length;
+          setActive(sliderValues[nextIndex]);
+        }
+        setProgress(0);
+        firstFrameTime.current = performance.now();
+      }
+    };
 
-  useEffect(() => {
     if (sliderValues.length > 0) {
       firstFrameTime.current = performance.now();
       frame.current = requestAnimationFrame(animate);
@@ -105,43 +136,15 @@ export const ProgressSlider: FC<ProgressSliderProps> = ({
     return () => {
       cancelAnimationFrame(frame.current);
     };
-  }, [sliderValues, active, isFastForward]);
-
-  const animate = (now: number) => {
-    const currentDuration = isFastForward ? fastDuration : duration;
-    const elapsedTime = now - firstFrameTime.current;
-    const timeFraction = elapsedTime / currentDuration;
-
-    if (timeFraction <= 1) {
-      setProgress(
-        isFastForward
-          ? progress + (100 - progress) * timeFraction
-          : timeFraction * 100,
-      );
-      frame.current = requestAnimationFrame(animate);
-    } else {
-      if (isFastForward) {
-        setIsFastForward(false);
-        if (targetValue.current !== null) {
-          setActive(targetValue.current);
-          targetValue.current = null;
-        }
-      } else {
-        // Move to the next slide
-        const currentIndex = sliderValues.indexOf(active);
-        const nextIndex = (currentIndex + 1) % sliderValues.length;
-        setActive(sliderValues[nextIndex]);
-      }
-      setProgress(0);
-      firstFrameTime.current = performance.now();
-    }
-  };
+  }, [sliderValues, active, isFastForward, duration, fastDuration]);
 
   const handleButtonClick = (value: string) => {
     if (value !== active) {
       const elapsedTime = performance.now() - firstFrameTime.current;
       const currentProgress = (elapsedTime / duration) * 100;
       setProgress(currentProgress);
+      // A second click while fast-forwarding keeps the original start point
+      if (!isFastForward) fastForwardFrom.current = currentProgress;
       targetValue.current = value;
       setIsFastForward(true);
       firstFrameTime.current = performance.now();
@@ -215,8 +218,7 @@ export const SliderBtn: FC<SliderBtnProps> = ({
       {children}
       <div
         className="absolute inset-0 overflow-hidden -z-10 max-h-full max-w-full "
-        role="progressbar"
-        aria-valuenow={active === value ? progress : 0}
+        aria-hidden="true"
       >
         <span
           className={cn("absolute left-0 ", progressBarClass)}

@@ -2,6 +2,7 @@ import { fetchStaticQuery } from "@/lib/convex-static";
 import { api } from "@/convex/_generated/api";
 import { CarsPageClient } from "./cars-page-client";
 import { Metadata } from "next";
+import { COMPANY } from "@/lib/company";
 import { buildMetadata } from "@/lib/metadata";
 import { carsPathWithoutLocale } from "@/lib/localized-routes";
 import { cacheLife } from "next/cache";
@@ -34,7 +35,7 @@ export async function generateMetadata({
       en: "car rentals cluj-napoca, rent car cluj, car hire cluj, vehicle rental cluj-napoca, cars for rent cluj",
     },
     image: {
-      url: "https://rngo.ro/og-cars.png",
+      url: `${COMPANY.baseUrl}/og-cars.png`,
       width: 1376,
       height: 768,
       alt: "Rent'n Go - Mașini de Închiriat Cluj-Napoca",

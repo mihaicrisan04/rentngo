@@ -38,6 +38,7 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { Separator } from "@/components/ui/separator";
 import * as TabsPrimitive from "@radix-ui/react-tabs";
 import { toast } from "sonner";
+import { notifyPublicBlogChanged } from "./notify-public-blog-changed";
 import {
   Plus,
   X,
@@ -299,22 +300,21 @@ export function EditBlogDialog({
 
   useEffect(() => {
     if (fullBlog && open) {
-      // Handle pre-migration docs that may still have legacy field names
-      const legacy = fullBlog as any;
+      // Pre-migration docs may still carry the legacy single-language fields
       form.reset({
-        title_ro: fullBlog.title_ro ?? legacy.title ?? "",
-        title_en: fullBlog.title_en ?? legacy.title ?? "",
-        slug_ro: fullBlog.slug_ro ?? legacy.slug ?? "",
-        slug_en: fullBlog.slug_en ?? legacy.slug ?? "",
+        title_ro: fullBlog.title_ro ?? fullBlog.title ?? "",
+        title_en: fullBlog.title_en ?? fullBlog.title ?? "",
+        slug_ro: fullBlog.slug_ro ?? fullBlog.slug ?? "",
+        slug_en: fullBlog.slug_en ?? fullBlog.slug ?? "",
         author: fullBlog.author,
-        description_ro: fullBlog.description_ro ?? legacy.description ?? "",
-        description_en: fullBlog.description_en ?? legacy.description ?? "",
-        content_ro: fullBlog.content_ro ?? legacy.content ?? "",
-        content_en: fullBlog.content_en ?? legacy.content ?? "",
+        description_ro: fullBlog.description_ro ?? fullBlog.description ?? "",
+        description_en: fullBlog.description_en ?? fullBlog.description ?? "",
+        content_ro: fullBlog.content_ro ?? fullBlog.content ?? "",
+        content_en: fullBlog.content_en ?? fullBlog.content ?? "",
         status: fullBlog.status,
         tags: fullBlog.tags || [],
-        readingTime_ro: fullBlog.readingTime_ro ?? legacy.readingTime ?? 0,
-        readingTime_en: fullBlog.readingTime_en ?? legacy.readingTime ?? 0,
+        readingTime_ro: fullBlog.readingTime_ro ?? fullBlog.readingTime ?? 0,
+        readingTime_en: fullBlog.readingTime_en ?? fullBlog.readingTime ?? 0,
       });
       setTags(fullBlog.tags || []);
       setCoverImageId(fullBlog.coverImage);
@@ -472,6 +472,9 @@ export function EditBlogDialog({
         readingTime_ro: data.readingTime_ro,
         readingTime_en: data.readingTime_en,
       });
+      if (wasPublished || isNowPublished) {
+        void notifyPublicBlogChanged();
+      }
 
       toast.success("Blog post updated successfully");
       // The uploads are now referenced by the blog — nothing left to clean up

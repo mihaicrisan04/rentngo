@@ -1,6 +1,5 @@
 import type { NextConfig } from "next";
 import createNextIntlPlugin from "next-intl/plugin";
-import createMDX from "@next/mdx";
 import { permanentRedirects } from "./lib/seo-redirects";
 
 const withNextIntl = createNextIntlPlugin("./i18n.ts");
@@ -31,13 +30,11 @@ const nextConfig: NextConfig = {
       },
     ],
   },
-  pageExtensions: ["js", "jsx", "md", "mdx", "ts", "tsx"],
-  // Next streams metadata into <body> for crawlers outside its bot list, and
-  // plain Googlebot is not on it; Google ignores a canonical or hreflang found
-  // there. Next's default list (html-bots.ts) plus Googlebot, which costs
-  // Googlebot the prerendered shell in exchange for complete <head> tags.
+  // Bots on this list skip the prerendered page for an uncached render with
+  // metadata in <head>. Only link-preview crawlers need that, for posts
+  // published after a deploy; search engines and scanners get the cache.
   htmlLimitedBots:
-    /Googlebot|[\w-]+-Google|Google-[\w-]+|Chrome-Lighthouse|Slurp|DuckDuckBot|baiduspider|yandex|sogou|bitlybot|tumblr|vkShare|quora link preview|redditbot|ia_archiver|Bingbot|BingPreview|applebot|facebookexternalhit|facebookcatalog|Twitterbot|LinkedInBot|Slackbot|Discordbot|WhatsApp|SkypeUriPreview|Yeti|googleweblight/i,
+    /facebookexternalhit|facebookcatalog|Twitterbot|Slackbot|LinkedInBot|WhatsApp|Discordbot|TelegramBot|SkypeUriPreview|redditbot|vkShare|Pinterestbot|quora link preview/i,
   // Permanent so search engines move old rankings over; the middleware
   // would only answer these URLs with a temporary 307 or a 404.
   async redirects() {
@@ -45,19 +42,4 @@ const nextConfig: NextConfig = {
   },
 };
 
-// Plugins are referenced by name (not imported function) so the options stay
-// serializable — Turbopack can't pass JS functions across its Rust boundary.
-// (This @next/mdx loader is only used for .mdx page files; the blog renders
-// MDX at runtime via next-mdx-remote, which is unaffected by any of this.)
-const withMDX = createMDX({
-  options: {
-    remarkPlugins: ["remark-gfm"],
-    rehypePlugins: [
-      "rehype-highlight",
-      "rehype-slug",
-      ["rehype-autolink-headings", { behavior: "wrap" }],
-    ],
-  },
-});
-
-export default withNextIntl(withMDX(nextConfig));
+export default withNextIntl(nextConfig);
