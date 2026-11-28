@@ -4,7 +4,8 @@ import { api } from "@/convex/_generated/api";
 import { BlogListClient } from "@/components/features/blog/blog-list-client";
 import { getTranslations } from "next-intl/server";
 import { buildMetadata } from "@/lib/metadata";
-import { cacheLife } from "next/cache";
+import { cacheLife, cacheTag } from "next/cache";
+import { BLOG_POSTS_CACHE_TAG } from "@/lib/cache-tags";
 import { notFound } from "next/navigation";
 import { isLocale } from "@/i18n";
 
@@ -31,6 +32,7 @@ export async function generateMetadata({
 export default async function BlogPage({ params }: BlogPageProps) {
   "use cache";
   cacheLife("hours");
+  cacheTag(BLOG_POSTS_CACHE_TAG);
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
 

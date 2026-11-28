@@ -9,7 +9,8 @@ import {
 } from "@/components/features/blog/blog-structured-data";
 import { notFound } from "next/navigation";
 import { buildMetadata, NO_INDEX_METADATA } from "@/lib/metadata";
-import { cacheLife } from "next/cache";
+import { cacheLife, cacheTag } from "next/cache";
+import { BLOG_POSTS_CACHE_TAG } from "@/lib/cache-tags";
 import { isLocale } from "@/i18n";
 
 interface BlogDetailPageProps {
@@ -20,7 +21,8 @@ export async function generateMetadata({
   params,
 }: BlogDetailPageProps): Promise<Metadata> {
   "use cache";
-  cacheLife("minutes");
+  cacheLife("days");
+  cacheTag(BLOG_POSTS_CACHE_TAG);
   const { locale, slug } = await params;
   if (!isLocale(locale)) notFound();
   const blog = await fetchStaticQuery(api.blogs.getBySlug, {
@@ -74,11 +76,12 @@ export async function generateStaticParams() {
   ];
 }
 
-// Cached per slug+locale; the body is server-rendered so it cannot follow a
-// live subscription, hence the short lifetime for post edits to show up quickly.
+// Cached per slug+locale. The body is server-rendered so it cannot follow a
+// live subscription; admin saves expire BLOG_POSTS_CACHE_TAG instead.
 export default async function BlogDetailPage({ params }: BlogDetailPageProps) {
   "use cache";
-  cacheLife("minutes");
+  cacheLife("days");
+  cacheTag(BLOG_POSTS_CACHE_TAG);
   const { locale, slug } = await params;
   if (!isLocale(locale)) notFound();
   const blog = await fetchStaticQuery(api.blogs.getBySlug, {

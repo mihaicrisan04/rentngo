@@ -32,6 +32,7 @@ import { formatPublishDate } from "@/lib/blog-utils";
 import { formatRelativeTime } from "@/lib/format";
 import { usePeriodicNow } from "@/hooks/use-periodic-now";
 import { toast } from "sonner";
+import { refreshPublicBlogPages } from "./refresh-public-blog-pages";
 import { Id } from "@/convex/_generated/dataModel";
 import { cn } from "@/lib/utils";
 
@@ -87,6 +88,7 @@ export function BlogTable({
 
     try {
       await deleteBlog({ id: deleteId });
+      void refreshPublicBlogPages();
       toast.success("Blog deleted successfully");
       setDeleteId(null);
     } catch (error) {

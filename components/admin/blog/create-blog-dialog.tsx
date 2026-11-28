@@ -37,6 +37,7 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { Separator } from "@/components/ui/separator";
 import * as TabsPrimitive from "@radix-ui/react-tabs";
 import { toast } from "sonner";
+import { refreshPublicBlogPages } from "./refresh-public-blog-pages";
 import {
   Plus,
   X,
@@ -417,6 +418,7 @@ export function CreateBlogDialog({
         readingTime_ro: data.readingTime_ro,
         readingTime_en: data.readingTime_en,
       });
+      void refreshPublicBlogPages();
 
       toast.success("Blog post created successfully");
       form.reset();
