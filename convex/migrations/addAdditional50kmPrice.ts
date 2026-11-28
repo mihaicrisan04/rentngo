@@ -27,7 +27,7 @@ export default internalMutation({
       // Check if additional50kmPrice field exists
       // Since the schema now requires this field, existing classes will have it as undefined
       // We need to add it manually
-      if ((vehicleClass as any).additional50kmPrice === undefined) {
+      if (vehicleClass.additional50kmPrice === undefined) {
         try {
           await ctx.db.patch(vehicleClass._id, {
             additional50kmPrice: 5, // Default price

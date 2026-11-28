@@ -1,4 +1,7 @@
+import type { Doc } from "../_generated/dataModel";
 import { internalMutation } from "../_generated/server";
+
+type LegacyVehicle = Doc<"vehicles"> & { class?: string };
 
 /**
  * Migration script to update existing vehicles with classId references
@@ -52,7 +55,7 @@ export default internalMutation({
 
     console.log(`Found ${vehicles.length} vehicles to process`);
 
-    for (const vehicle of vehicles) {
+    for (const vehicle of vehicles as LegacyVehicle[]) {
       // Skip if vehicle already has classId
       if (vehicle.classId) {
         console.log(
@@ -63,8 +66,7 @@ export default internalMutation({
       }
 
       // Skip if vehicle has no old class field
-      // Note: `class` was removed from schema, use type assertion
-      const vehicleClass = (vehicle as any).class;
+      const vehicleClass = vehicle.class;
       if (!vehicleClass) {
         console.log(
           `Warning: ${vehicle.make} ${vehicle.model} - no class field, skipping`,
