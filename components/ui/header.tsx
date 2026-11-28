@@ -6,7 +6,7 @@ import { Button, buttonVariants } from "@/components/ui/button";
 import { SignInButton, Show } from "@clerk/nextjs";
 import { cn } from "@/lib/utils";
 import { carsPath, switchLocalePath } from "@/lib/localized-routes";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname } from "next/navigation";
 import { LanguageSelector } from "@/components/shared/navigation/language-selector";
 import { useLocale, useTranslations } from "next-intl";
 import { UserButton } from "@/components/shared/auth/user-button";
@@ -25,7 +25,6 @@ export function Header({ logo }: HeaderProps) {
   // The server renders fleet pages under their internal /cars route while the
   // browser sees the localized URL; normalize so active states hydrate alike
   const pathname = switchLocalePath(usePathname(), locale);
-  const router = useRouter();
   const t = useTranslations("common");
   const tNav = useTranslations("navigation");
 
@@ -234,20 +233,19 @@ export function Header({ logo }: HeaderProps) {
               </div>
 
               <Show when="signed-in">
-                {/* Profile row — matching the nav link style */}
-                <div
-                  className="flex items-center gap-4 px-4 py-3.5 rounded-2xl bg-muted/50 cursor-pointer active:bg-muted"
-                  onClick={() => {
-                    handleLinkClick();
-                    router.push(`/${locale}/profile`);
-                  }}
-                >
+                {/* Profile row — matching the nav link style; the link
+                    stretches over the whole row, avatar included */}
+                <div className="relative flex items-center gap-4 px-4 py-3.5 rounded-2xl bg-muted/50 has-[a:active]:bg-muted">
                   <div className="[&_button]:h-10 [&_button]:w-10 [&_button]:rounded-xl [&_img]:h-10 [&_img]:w-10">
                     <UserButton />
                   </div>
-                  <span className="text-base font-medium text-foreground/80">
+                  <Link
+                    href={`/${locale}/profile`}
+                    onClick={handleLinkClick}
+                    className="text-base font-medium text-foreground/80 after:absolute after:inset-0 after:rounded-2xl"
+                  >
                     {tNav("profile")}
-                  </span>
+                  </Link>
                 </div>
               </Show>
 

@@ -180,16 +180,10 @@ const FaqItem = React.forwardRef<
           : "hover:bg-muted/50",
       )}
     >
-      <div
-        role="button"
-        tabIndex={0}
+      <button
+        type="button"
+        aria-expanded={isOpen}
         onClick={() => setIsOpen(!isOpen)}
-        onKeyDown={(e) => {
-          if (e.key === "Enter" || e.key === " ") {
-            e.preventDefault();
-            setIsOpen(!isOpen);
-          }
-        }}
         className={cn(
           "w-full px-6 py-4 h-auto text-left cursor-pointer",
           "hover:bg-transparent transition-colors",
@@ -197,7 +191,7 @@ const FaqItem = React.forwardRef<
           "focus:outline-none",
         )}
       >
-        <div
+        <span
           className={cn(
             "text-base font-medium transition-colors duration-200 text-left",
             "text-foreground/70 flex-1 min-w-0",
@@ -206,8 +200,8 @@ const FaqItem = React.forwardRef<
           )}
         >
           {question}
-        </div>
-        <motion.div
+        </span>
+        <motion.span
           animate={{
             rotate: isOpen ? 180 : 0,
             scale: isOpen ? 1.1 : 1,
@@ -220,8 +214,8 @@ const FaqItem = React.forwardRef<
           )}
         >
           <ChevronDown className="h-4 w-4" />
-        </motion.div>
-      </div>
+        </motion.span>
+      </button>
       <AnimatePresence initial={false}>
         {isOpen && (
           <motion.div
