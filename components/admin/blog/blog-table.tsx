@@ -32,7 +32,7 @@ import { formatPublishDate } from "@/lib/blog-utils";
 import { formatRelativeTime } from "@/lib/format";
 import { usePeriodicNow } from "@/hooks/use-periodic-now";
 import { toast } from "sonner";
-import { refreshPublicBlogPages } from "./refresh-public-blog-pages";
+import { notifyPublicBlogChanged } from "./notify-public-blog-changed";
 import { Id } from "@/convex/_generated/dataModel";
 import { cn } from "@/lib/utils";
 
@@ -86,9 +86,12 @@ export function BlogTable({
   const handleDelete = async () => {
     if (!deleteId) return;
 
+    const deletedBlog = blogs.find((b) => b._id === deleteId);
     try {
       await deleteBlog({ id: deleteId });
-      void refreshPublicBlogPages();
+      if (deletedBlog?.status === "published") {
+        void notifyPublicBlogChanged();
+      }
       toast.success("Blog deleted successfully");
       setDeleteId(null);
     } catch (error) {
@@ -102,18 +105,22 @@ export function BlogTable({
     try {
       if (blog.isFeatured) {
         await unsetFeatured({ id: blog._id });
+        void notifyPublicBlogChanged();
         toastWithUndo({
           message: "Removed from featured",
-          onUndo: () => setFeatured({ id: blog._id }),
+          onUndo: () =>
+            setFeatured({ id: blog._id }).then(notifyPublicBlogChanged),
         });
       } else {
         await setFeatured({ id: blog._id });
+        void notifyPublicBlogChanged();
         toastWithUndo({
           message: "Set as featured post",
           onUndo: () =>
-            previousFeatured
+            (previousFeatured
               ? setFeatured({ id: previousFeatured._id })
-              : unsetFeatured({ id: blog._id }),
+              : unsetFeatured({ id: blog._id })
+            ).then(notifyPublicBlogChanged),
         });
       }
     } catch (error) {

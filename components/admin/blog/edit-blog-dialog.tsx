@@ -38,7 +38,7 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { Separator } from "@/components/ui/separator";
 import * as TabsPrimitive from "@radix-ui/react-tabs";
 import { toast } from "sonner";
-import { refreshPublicBlogPages } from "./refresh-public-blog-pages";
+import { notifyPublicBlogChanged } from "./notify-public-blog-changed";
 import {
   Plus,
   X,
@@ -473,7 +473,9 @@ export function EditBlogDialog({
         readingTime_ro: data.readingTime_ro,
         readingTime_en: data.readingTime_en,
       });
-      void refreshPublicBlogPages();
+      if (wasPublished || isNowPublished) {
+        void notifyPublicBlogChanged();
+      }
 
       toast.success("Blog post updated successfully");
       // The uploads are now referenced by the blog — nothing left to clean up

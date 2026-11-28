@@ -1,7 +1,7 @@
 import { toast } from "sonner";
 import { refreshPublicBlogPosts } from "@/app/admin/blogs/actions";
 
-export async function refreshPublicBlogPages(): Promise<void> {
+export async function notifyPublicBlogChanged(): Promise<void> {
   try {
     await refreshPublicBlogPosts();
   } catch (error) {
