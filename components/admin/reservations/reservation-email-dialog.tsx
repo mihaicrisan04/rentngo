@@ -1,7 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { useQuery } from "convex/react";
+import { useAction, useQuery } from "convex/react";
+import { ConvexError } from "convex/values";
 import { api } from "@/convex/_generated/api";
 import { Id } from "@/convex/_generated/dataModel";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -72,6 +73,7 @@ export function ReservationEmailDialog({
     reservation?.vehicleId ? { id: reservation.vehicleId } : "skip",
   );
 
+  const sendEmail = useAction(api.emails.sendCustomerReservationEmail);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const form = useForm<EmailFormData>({
@@ -176,52 +178,26 @@ Rent'n Go Team`,
   };
 
   const onSubmit = async (values: EmailFormData) => {
-    if (!reservation || !vehicle) return;
-
     setIsSubmitting(true);
 
     try {
-      // Prepare reservation data for the email template
-      const reservationData = {
-        id: reservationId,
-        vehicle: `${vehicle.make} ${vehicle.model} (${vehicle.year})`,
-        dates: `${new Date(reservation.startDate).toLocaleDateString()} - ${new Date(reservation.endDate).toLocaleDateString()}`,
-        pickup: `${reservation.pickupLocation} at ${reservation.pickupTime}`,
-        return: `${reservation.restitutionLocation} at ${reservation.restitutionTime}`,
-        totalPrice: reservation.totalPrice.toFixed(2),
-      };
-
-      // Send email via our API route
-      const response = await fetch("/api/send/reservation-email", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          to: reservation.customerInfo.email,
-          subject: values.subject,
-          message: values.message,
-          emailType: values.emailType,
-          reservationData: reservationData,
-        }),
+      const result = await sendEmail({
+        reservationId,
+        emailType: values.emailType,
+        subject: values.subject,
+        message: values.message,
       });
 
-      const result = await response.json();
-
-      if (!response.ok) {
-        throw new Error(result.error || "Failed to send email");
-      }
-
       toast.success("Email sent successfully", {
-        description: `${values.emailType} email sent to ${reservation.customerInfo.email}`,
+        description: `${values.emailType} email sent to ${result.recipient}`,
         duration: 5000,
         action: {
           label: "View Details",
           onClick: () => {
             console.log("Email details:", {
-              messageId: result.messageId,
+              emailId: result.emailId,
               emailType: values.emailType,
-              recipient: reservation.customerInfo.email,
+              recipient: result.recipient,
             });
           },
         },
@@ -233,8 +209,8 @@ Rent'n Go Team`,
       console.error("Error sending email:", error);
       toast.error("Failed to send email", {
         description:
-          error instanceof Error
-            ? error.message
+          error instanceof ConvexError
+            ? String(error.data)
             : "An unexpected error occurred",
         duration: 5000,
       });

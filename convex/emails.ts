@@ -1,11 +1,11 @@
 // IMPORTANT: this is a Convex Node Action - required for React Email rendering
 "use node";
 
-import { internalAction } from "./_generated/server";
-import { v } from "convex/values";
+import { action, internalAction } from "./_generated/server";
+import { ConvexError, v } from "convex/values";
 import { render } from "@react-email/render";
-import { components } from "./_generated/api";
-import { Resend } from "@convex-dev/resend";
+import { components, internal } from "./_generated/api";
+import { Resend, vEmailId, type EmailId } from "@convex-dev/resend";
 import React from "react";
 
 // Import email templates
@@ -13,7 +13,12 @@ import { AdminReservationEmail } from "./emails/templates/AdminReservationEmail"
 import { UserReservationEmail } from "./emails/templates/UserReservationEmail";
 import { UserTransferEmail } from "./emails/templates/UserTransferEmail";
 import { AdminTransferEmail } from "./emails/templates/AdminTransferEmail";
-import { ReservationEmailData, TransferEmailData } from "./emails/types";
+import { CustomerMessageEmail } from "./emails/templates/CustomerMessageEmail";
+import {
+  CustomerMessageEmailData,
+  ReservationEmailData,
+  TransferEmailData,
+} from "./emails/types";
 import { additionalChargeCodeValidator } from "./validators";
 import { COMPANY } from "../lib/company";
 
@@ -272,6 +277,64 @@ export const sendTransferConfirmationEmail = internalAction({
       );
     } catch (error) {
       console.error("Error sending transfer emails:", error);
+      throw error;
+    }
+  },
+});
+
+// Manual admin email to a reservation's customer ("Send Email" in the admin
+// reservations table). Recipient and summary are read from the stored booking.
+export const sendCustomerReservationEmail = action({
+  args: {
+    reservationId: v.id("reservations"),
+    emailType: v.union(
+      v.literal("confirmation"),
+      v.literal("modification"),
+      v.literal("cancellation"),
+      v.literal("reminder"),
+    ),
+    subject: v.string(),
+    message: v.string(),
+  },
+  returns: v.object({ emailId: vEmailId, recipient: v.string() }),
+  handler: async (
+    ctx,
+    args,
+  ): Promise<{ emailId: EmailId; recipient: string }> => {
+    const subject = args.subject.trim();
+    const message = args.message.trim();
+    if (!subject || !message) {
+      throw new ConvexError("Subject and message are required");
+    }
+
+    const {
+      customerEmail,
+      summary,
+    }: { customerEmail: string; summary: CustomerMessageEmailData["summary"] } =
+      await ctx.runQuery(internal.reservations.getCustomerEmailContext, {
+        reservationId: args.reservationId,
+      });
+
+    const html = await render(
+      CustomerMessageEmail({
+        data: { emailType: args.emailType, subject, message, summary },
+      }) as React.ReactElement,
+    );
+
+    try {
+      const emailId = await resend.sendEmail(ctx, {
+        from: FROM_EMAIL,
+        to: [customerEmail],
+        subject: `${SUBJECT_PREFIX}${subject}`,
+        html,
+        replyTo: [COMPANY.email],
+      });
+      console.log(
+        `Customer ${args.emailType} email queued for reservation #${summary.reference} (${emailId})`,
+      );
+      return { emailId, recipient: customerEmail };
+    } catch (error) {
+      console.error("Error sending customer reservation email:", error);
       throw error;
     }
   },

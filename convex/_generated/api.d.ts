@@ -27,6 +27,7 @@ import type * as emails_components_transfer_pricing_section from "../emails/comp
 import type * as emails_components_vehicle_info_section from "../emails/components/vehicle_info_section.js";
 import type * as emails_templates_AdminReservationEmail from "../emails/templates/AdminReservationEmail.js";
 import type * as emails_templates_AdminTransferEmail from "../emails/templates/AdminTransferEmail.js";
+import type * as emails_templates_CustomerMessageEmail from "../emails/templates/CustomerMessageEmail.js";
 import type * as emails_templates_UserReservationEmail from "../emails/templates/UserReservationEmail.js";
 import type * as emails_templates_UserTransferEmail from "../emails/templates/UserTransferEmail.js";
 import type * as emails_types from "../emails/types.js";
@@ -87,6 +88,7 @@ declare const fullApi: ApiFromModules<{
   "emails/components/vehicle_info_section": typeof emails_components_vehicle_info_section;
   "emails/templates/AdminReservationEmail": typeof emails_templates_AdminReservationEmail;
   "emails/templates/AdminTransferEmail": typeof emails_templates_AdminTransferEmail;
+  "emails/templates/CustomerMessageEmail": typeof emails_templates_CustomerMessageEmail;
   "emails/templates/UserReservationEmail": typeof emails_templates_UserReservationEmail;
   "emails/templates/UserTransferEmail": typeof emails_templates_UserTransferEmail;
   "emails/types": typeof emails_types;

@@ -128,3 +128,23 @@ export interface TransferEmailData {
   referral?: ReferralEmailBlockData;
   locale?: "en" | "ro";
 }
+
+export type CustomerMessageEmailType =
+  | "confirmation"
+  | "modification"
+  | "cancellation"
+  | "reminder";
+
+export interface CustomerMessageEmailData {
+  emailType: CustomerMessageEmailType;
+  subject: string;
+  message: string;
+  summary: {
+    reference: string;
+    vehicle: string;
+    dates: string;
+    pickup: string;
+    return: string;
+    totalPrice: number;
+  };
+}
