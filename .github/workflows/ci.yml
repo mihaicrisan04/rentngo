@@ -50,7 +50,7 @@ jobs:
         continue-on-error: ${{ matrix.script == 'lint' }}
 
   deploy:
-    name: Deploy ${{ github.ref_name == 'main' && 'production' || 'dev.rngo.ro' }}
+    name: Deploy
     needs: check
     if: github.event_name == 'push'
     runs-on: ubuntu-latest
