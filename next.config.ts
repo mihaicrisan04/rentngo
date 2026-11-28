@@ -30,6 +30,10 @@ const nextConfig: NextConfig = {
       },
     ],
   },
+  // Bots on this list skip the prerendered page for an uncached render with
+  // metadata in <head>. Prerendered pages already have it there, so no bot
+  // needs that render; the pattern matches no real user agent.
+  htmlLimitedBots: /no-html-limited-bots/,
   // Permanent so search engines move old rankings over; the middleware
   // would only answer these URLs with a temporary 307 or a 404.
   async redirects() {
