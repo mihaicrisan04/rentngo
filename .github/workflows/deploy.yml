@@ -1,0 +1,42 @@
+name: Deploy
+
+on:
+  push:
+    branches: [develop, main]
+
+concurrency:
+  group: deploy-${{ github.ref_name }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  VERCEL_ORG_ID: team_J7QK7V1zDhYikAYG8SzeFSCX
+  VERCEL_PROJECT_ID: prj_pqfJrYGCubel9SL8OCUAEcdjd5xS
+  VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+
+jobs:
+  deploy:
+    name: Deploy ${{ github.ref_name == 'main' && 'production' || 'dev.rngo.ro' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: jdx/mise-action@v5
+        with:
+          install_args: node
+
+      - name: Install Vercel CLI
+        run: npm install --global vercel@65.15.0 && mise reshim
+
+      # Always --environment, never --target: --target preview once produced a production deploy.
+      - name: Deploy preview and alias dev.rngo.ro
+        if: github.ref_name == 'develop'
+        run: |
+          url="$(vercel deploy --yes --environment preview)"
+          vercel alias set "$url" dev.rngo.ro
+
+      - name: Deploy production
+        if: github.ref_name == 'main'
+        run: vercel deploy --yes --prod
