@@ -123,6 +123,14 @@ run = "convex run --deployment fortunate-retriever-189"
 description = "Open Convex dashboard"
 run = "convex dashboard"
 
+[tasks."vercel:old"]
+description = "Vercel CLI against the old account (mihai-crisans-projects/rentngo)"
+run = "bash scripts/vercel-as.sh old"
+
+[tasks."vercel:new"]
+description = "Vercel CLI against the new account (rngo-ro, token from .env.vercel)"
+run = "bash scripts/vercel-as.sh new"
+
 [tasks.start]
 alias = "s"
 description = "Start production server"
