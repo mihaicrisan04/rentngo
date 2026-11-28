@@ -1,75 +1,72 @@
 [tools]
 node = "24"
-bun = "latest"
-"npm:vercel" = "latest"
+bun = "1.4.5"
+"npm:vercel" = "65.15.0"
 
 [env]
-_.file = ".env.local"
 _.path = ["node_modules/.bin"]
+VERCEL_ORG_ID = "team_J7QK7V1zDhYikAYG8SzeFSCX"
+VERCEL_PROJECT_ID = "prj_pqfJrYGCubel9SL8OCUAEcdjd5xS"
+
+# Secrets come from 1Password per command through 2password (silent with the agents service account).
+# with-secrets.sh falls back to .env.local when 2password is missing or NO_1PASSWORD=1.
+[vars]
+with_secrets = "bash scripts/with-secrets.sh"
+with_vercel_token = '2password run --env "VERCEL_TOKEN=op://Agents-macbook/RentNGo Vercel Token/credential" --'
+with_convex_develop_key = '2password run --env "CONVEX_DEPLOY_KEY=op://Agents-macbook/RentNGo Convex Develop Deploy Key/credential" --'
 
 [tasks.dev]
 alias = "d"
 description = "Start frontend + backend dev servers"
 depends = ["dev:setup"]
-run = "bun run --parallel dev:frontend dev:backend"
+run = "{{vars.with_secrets}} bun run --parallel dev:frontend dev:backend"
 
 [tasks."dev:setup"]
 description = "Push Convex schema once before starting dev servers"
 hide = true
 run = "convex dev --until-success"
 
-[tasks."dev:frontend"]
-description = "Start Next.js dev server"
-hide = true
-run = "next dev"
-
-[tasks."dev:backend"]
-description = "Start Convex dev server"
-hide = true
-run = "convex dev"
-
 [tasks.build]
 alias = "b"
 description = "Build for production"
-sources = [
-  "app/**/*",
-  "components/**/*",
-  "lib/**/*",
-  "hooks/**/*",
-  "messages/**/*",
-  "public/**/*",
-  "package.json",
-  "tsconfig.json",
-  "next.config.ts",
-  "tailwind.config.ts",
-]
-outputs = [".next/**/*"]
-run = "next build --webpack"
+run = "{{vars.with_secrets}} bun run build"
+
+[tasks.start]
+alias = "s"
+description = "Start production server"
+run = "{{vars.with_secrets}} bun run start"
 
 [tasks.lint]
 alias = "l"
 description = "Run oxlint"
-sources = [
-  "app/**/*",
-  "components/**/*",
-  "lib/**/*",
-  "hooks/**/*",
-  "convex/**/*",
-]
-run = "oxlint"
+run = "bun run lint"
 
 [tasks."lint:fix"]
 description = "Run oxlint with auto-fix"
-run = "oxlint --fix"
+run = "bun run lint:fix"
 
 [tasks.format]
 alias = "f"
 description = "Format code with oxfmt"
-run = "oxfmt"
+run = "bun run format"
 
 [tasks."format:check"]
 description = "Check formatting without writing"
-run = "oxfmt --check"
+run = "bun run format:check"
+
+[tasks.typecheck]
+alias = "tc"
+description = "Run TypeScript type checking"
+run = "bun run typecheck"
+
+[tasks.test]
+alias = "t"
+description = "Run unit tests"
+run = "bun run test"
+
+[tasks."test:watch"]
+description = "Run unit tests in watch mode"
+run = "bun run test:watch"
 
 [tasks.check]
 alias = "c"
@@ -84,54 +81,30 @@ run = "bun run agents:check"
 description = "Refresh official Convex AI files and restore portable skill adapters"
 run = "bun run agents:refresh-convex"
 
-[tasks.test]
-alias = "t"
-description = "Run unit tests"
-run = "bun run test"
-
-[tasks."test:watch"]
-description = "Run unit tests in watch mode"
-run = "bun run test:watch"
-
-[tasks.typecheck]
-alias = "tc"
-description = "Run TypeScript type checking"
-sources = [
-  "app/**/*",
-  "components/**/*",
-  "lib/**/*",
-  "hooks/**/*",
-  "convex/**/*",
-  "tsconfig.json",
-]
-run = "tsc --noEmit"
-
-
 [tasks."convex:deploy"]
-description = "Deploy Convex backend"
+description = "Deploy Convex backend (interactive, production)"
 run = "convex deploy"
 
 [tasks."convex:deploy-dev"]
-description = "Deploy Convex backend to the develop cloud deployment (needs .env.dev)"
-run = 'test -f .env.dev || { echo "missing .env.dev — copy .env.dev.example and fill in the keys"; exit 1; }; convex deploy -y --env-file .env.dev'
+description = "Deploy Convex backend to the develop cloud deployment (fortunate-retriever-189)"
+run = "{{vars.with_convex_develop_key}} convex deploy -y"
 
 [tasks."convex:run-dev"]
 description = "Run a Convex function on the develop cloud deployment"
-run = "convex run --deployment fortunate-retriever-189"
+run = "{{vars.with_convex_develop_key}} convex run"
 
 [tasks."convex:dashboard"]
 description = "Open Convex dashboard"
 run = "convex dashboard"
 
-[tasks."vercel:old"]
-description = "Vercel CLI against the old account (mihai-crisans-projects/rentngo)"
-run = "bash scripts/vercel-as.sh old"
+[tasks.vercel]
+description = "Vercel CLI against the rngo-ro team and rentngo project"
+run = "{{vars.with_vercel_token}} vercel"
 
-[tasks."vercel:new"]
-description = "Vercel CLI against the new account (rngo-ro, token from .env.vercel)"
-run = "bash scripts/vercel-as.sh new"
+[tasks."deploy:dev"]
+description = "Deploy origin/develop as a Preview and point dev.rngo.ro at it"
+run = "{{vars.with_vercel_token}} bash scripts/deploy.sh dev"
 
-[tasks.start]
-alias = "s"
-description = "Start production server"
-run = "next start"
+[tasks."deploy:prod"]
+description = "Deploy origin/main to production (rngo.ro); asks first unless --yes"
+run = "{{vars.with_vercel_token}} bash scripts/deploy.sh prod"
