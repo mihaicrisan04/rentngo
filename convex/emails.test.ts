@@ -1,11 +1,26 @@
 // @vitest-environment edge-runtime
 /// <reference types="vite/client" />
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import {
+  afterAll,
+  afterEach,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  vi,
+} from "vitest";
+import { ConvexError } from "convex/values";
 import { convexTest } from "convex-test";
 import resendTest from "@convex-dev/resend/test";
 import schema from "./schema";
 import { api } from "./_generated/api";
 import { resend } from "./emails";
+
+// The Resend client reads its key when convex/emails.ts is imported, so the
+// stub has to be in place before the imports run (CI has no RESEND_API_KEY).
+vi.hoisted(() => {
+  vi.stubEnv("RESEND_API_KEY", "re_test");
+});
 
 const modules = import.meta.glob("./**/*.ts");
 
@@ -74,6 +89,10 @@ describe("sendCustomerReservationEmail", () => {
   });
   afterEach(() => {
     vi.useRealTimers();
+    vi.restoreAllMocks();
+  });
+  afterAll(() => {
+    vi.unstubAllEnvs();
   });
 
   it("queues the email to the stored customer for an admin", async () => {
@@ -97,8 +116,9 @@ describe("sendCustomerReservationEmail", () => {
       status: "waiting",
     });
     expect(email?.html).toContain("Reservation Confirmation");
-    expect(email?.html).toContain("Dear Ana,");
-    expect(email?.html).toContain("&lt;b&gt;today&lt;/b&gt;");
+    expect(email?.html).toContain(
+      "Dear Ana,<br/>Your booking is confirmed &lt;b&gt;today&lt;/b&gt;.",
+    );
     expect(email?.html).toContain("#1042");
     expect(email?.html).toContain("Skoda Octavia (2024)");
     expect(email?.html).toContain("10 December 2026 - 14 December 2026");
@@ -110,14 +130,34 @@ describe("sendCustomerReservationEmail", () => {
   it("rejects a signed-in non-admin", async () => {
     const { t, reservationId } = await setup();
 
-    await expect(
-      t
-        .withIdentity({ subject: RENTER_CLERK_ID })
-        .action(api.emails.sendCustomerReservationEmail, {
-          reservationId,
-          ...sendArgs,
-        }),
-    ).rejects.toThrow("User not authorized (admin only).");
+    const attempt = t
+      .withIdentity({ subject: RENTER_CLERK_ID })
+      .action(api.emails.sendCustomerReservationEmail, {
+        reservationId,
+        ...sendArgs,
+      });
+
+    await expect(attempt).rejects.toBeInstanceOf(ConvexError);
+    await expect(attempt).rejects.toThrow("User not authorized (admin only).");
+  });
+
+  it("reports a send failure as a ConvexError", async () => {
+    const { t, reservationId } = await setup();
+    const sendEmail = vi
+      .spyOn(resend, "sendEmail")
+      .mockRejectedValueOnce(new Error("component unavailable"));
+    vi.spyOn(console, "error").mockImplementation(() => {});
+
+    const attempt = t
+      .withIdentity({ subject: ADMIN_CLERK_ID })
+      .action(api.emails.sendCustomerReservationEmail, {
+        reservationId,
+        ...sendArgs,
+      });
+
+    await expect(attempt).rejects.toBeInstanceOf(ConvexError);
+    await expect(attempt).rejects.toThrow("The email could not be queued");
+    expect(sendEmail).toHaveBeenCalledOnce();
   });
 
   it("rejects an anonymous caller", async () => {

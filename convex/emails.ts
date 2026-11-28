@@ -19,7 +19,10 @@ import {
   ReservationEmailData,
   TransferEmailData,
 } from "./emails/types";
-import { additionalChargeCodeValidator } from "./validators";
+import {
+  additionalChargeCodeValidator,
+  customerMessageEmailTypeValidator,
+} from "./validators";
 import { COMPANY } from "../lib/company";
 
 // Initialize Resend component (testMode: false for production)
@@ -287,12 +290,7 @@ export const sendTransferConfirmationEmail = internalAction({
 export const sendCustomerReservationEmail = action({
   args: {
     reservationId: v.id("reservations"),
-    emailType: v.union(
-      v.literal("confirmation"),
-      v.literal("modification"),
-      v.literal("cancellation"),
-      v.literal("reminder"),
-    ),
+    emailType: customerMessageEmailTypeValidator,
     subject: v.string(),
     message: v.string(),
   },
@@ -315,13 +313,12 @@ export const sendCustomerReservationEmail = action({
         reservationId: args.reservationId,
       });
 
-    const html = await render(
-      CustomerMessageEmail({
-        data: { emailType: args.emailType, subject, message, summary },
-      }) as React.ReactElement,
-    );
-
     try {
+      const html = await render(
+        CustomerMessageEmail({
+          data: { emailType: args.emailType, subject, message, summary },
+        }) as React.ReactElement,
+      );
       const emailId = await resend.sendEmail(ctx, {
         from: FROM_EMAIL,
         to: [customerEmail],
@@ -335,7 +332,9 @@ export const sendCustomerReservationEmail = action({
       return { emailId, recipient: customerEmail };
     } catch (error) {
       console.error("Error sending customer reservation email:", error);
-      throw error;
+      throw new ConvexError(
+        "The email could not be queued. Try again, or check the Convex logs.",
+      );
     }
   },
 });

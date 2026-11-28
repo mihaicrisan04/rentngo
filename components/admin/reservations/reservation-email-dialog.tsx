@@ -5,6 +5,7 @@ import { useAction, useQuery } from "convex/react";
 import { ConvexError } from "convex/values";
 import { api } from "@/convex/_generated/api";
 import { Id } from "@/convex/_generated/dataModel";
+import { CUSTOMER_MESSAGE_EMAIL_TYPES } from "@/convex/validators";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
@@ -39,12 +40,9 @@ import { toast } from "sonner";
 import { Mail, Send } from "lucide-react";
 
 const emailSchema = z.object({
-  emailType: z.enum(
-    ["modification", "confirmation", "cancellation", "reminder"],
-    {
-      error: "Email type is required",
-    },
-  ),
+  emailType: z.enum(CUSTOMER_MESSAGE_EMAIL_TYPES, {
+    error: "Email type is required",
+  }),
   subject: z.string().min(1, "Subject is required"),
   message: z.string().min(1, "Message is required"),
 });
@@ -188,8 +186,8 @@ Rent'n Go Team`,
         message: values.message,
       });
 
-      toast.success("Email sent successfully", {
-        description: `${values.emailType} email sent to ${result.recipient}`,
+      toast.success("Email queued for delivery", {
+        description: `${values.emailType} email to ${result.recipient} is queued and will be sent shortly`,
         duration: 5000,
         action: {
           label: "View Details",

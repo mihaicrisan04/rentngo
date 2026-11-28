@@ -50,11 +50,13 @@ export const CustomerMessageEmail: React.FC<CustomerMessageEmailProps> = ({
           <EmailHeader title={EMAIL_TYPE_TITLES[emailType]} />
 
           <Section className="px-[16px] py-[12px]">
-            <Text
-              className="text-[16px] text-gray-800 m-0"
-              style={{ whiteSpace: "pre-line" }}
-            >
-              {message}
+            <Text className="text-[16px] text-gray-800 m-0">
+              {message.split("\n").map((line, index) => (
+                <React.Fragment key={index}>
+                  {index > 0 && <br />}
+                  {line}
+                </React.Fragment>
+              ))}
             </Text>
           </Section>
 

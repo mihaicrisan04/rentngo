@@ -5,7 +5,7 @@ import {
   QueryCtx,
   MutationCtx,
 } from "./_generated/server";
-import { v } from "convex/values";
+import { ConvexError, v } from "convex/values";
 import { Doc } from "./_generated/dataModel";
 import type { UserJSON } from "@clerk/nextjs/server";
 import { stripUndefined } from "./lib/patch";
@@ -409,7 +409,7 @@ export const requireAdmin = async (
 ): Promise<Doc<"users">> => {
   const user = await getCurrentUserOrThrow(ctx);
   if (user.role !== "admin") {
-    throw new Error("User not authorized (admin only).");
+    throw new ConvexError("User not authorized (admin only).");
   }
   return user;
 };
