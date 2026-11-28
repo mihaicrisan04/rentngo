@@ -3,7 +3,7 @@ import remarkGfm from "remark-gfm";
 import rehypeHighlight from "rehype-highlight";
 import rehypeSlug from "rehype-slug";
 import rehypeAutolinkHeadings from "rehype-autolink-headings";
-import { useMDXComponents } from "@/mdx-components";
+import { getMdxComponents } from "./mdx-components";
 import { BlogImage } from "./blog-image";
 
 interface BlogContentServerProps {
@@ -11,7 +11,7 @@ interface BlogContentServerProps {
 }
 
 export function BlogContentServer({ content }: BlogContentServerProps) {
-  const components = useMDXComponents({ BlogImage });
+  const components = getMdxComponents({ BlogImage });
 
   return (
     <article className="prose prose-slate dark:prose-invert max-w-none prose-headings:scroll-mt-20">

@@ -2,7 +2,7 @@ import type { MDXComponents } from "mdx/types";
 import Image from "next/image";
 import Link from "next/link";
 
-export function useMDXComponents(components: MDXComponents): MDXComponents {
+export function getMdxComponents(components: MDXComponents): MDXComponents {
   return {
     h1: ({ children }) => (
       <h1 className="text-4xl font-bold mb-6 mt-8 scroll-mt-20">{children}</h1>
