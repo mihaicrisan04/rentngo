@@ -16,7 +16,7 @@ Use Convex's official Agent Skills for Convex work. Do not rely on model memory 
    mise run agents:refresh-convex
    ```
 
-   This runs the official updater, restores the repository's agent-agnostic Claude adapters, and validates the result.
+   This runs the official updater for the guidelines and the AGENTS.md section, updates only the Convex skills listed in `skills-lock.json`, restores the repository's agent-agnostic Claude adapters, and validates the result. To keep another official skill, install it with `bunx skills add convex/agent-skills --copy --agent codex --skill <name>`.
 
 2. Confirm installed AI guidance:
 
@@ -32,9 +32,8 @@ Use Convex's official Agent Skills for Convex work. Do not rely on model memory 
 
 4. Read `convex/_generated/ai/guidelines.md` and invoke the relevant official skill:
    - `convex`: route unfamiliar Convex tasks.
-   - `convex-migration-helper`: schema and data migrations.
-   - `convex-performance-audit`: indexes, pagination, and query performance.
-   - `convex-setup-auth`: Clerk or authorization integration.
+   - `convex-migrate`: schema changes and backfills on deployed data.
+   - `convex-advisor`: performance and cost findings from deployment insights.
    - `convex-create-component`: reusable Convex components.
    - `convex-quickstart`: only for project setup or major integration changes.
 

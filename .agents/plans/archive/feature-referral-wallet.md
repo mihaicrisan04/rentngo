@@ -120,7 +120,7 @@ bookings too.
 ## Migration (production-sensitive)
 
 Widen-migrate-narrow with `@convex-dev/migrations`; load `working-with-convex`
-and `convex-migration-helper` before touching it.
+and `convex-migrate` before touching it.
 
 1. Widen: add new status literals, new optional fields, `approvedConversions`.
 2. Backfill: `confirmed → approved` **without minting credit**;
