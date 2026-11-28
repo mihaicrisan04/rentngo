@@ -6,6 +6,8 @@ import { api } from "@/convex/_generated/api";
 import { searchStorage } from "@/lib/search-storage";
 import type { PaymentMethod } from "@/lib/checkout-payment-methods";
 import { FormErrors, validateReservationForm } from "@/lib/reservation-schema";
+import { useContactAutofill } from "@/hooks/use-contact-autofill";
+import { useIsClient } from "@/hooks/use-is-client";
 
 export interface PersonalInfo {
   name: string;
@@ -33,6 +35,7 @@ export function useReservationForm() {
   const t = useTranslations("reservationPage");
   const { user } = useUser();
   const currentUser = useQuery(api.users.get);
+  const isClient = useIsClient();
 
   // Rental details state - initialize with default locations
   const [deliveryLocation, setDeliveryLocation] = React.useState<string>(
@@ -83,7 +86,7 @@ export function useReservationForm() {
   const [errors, setErrors] = React.useState<FormErrors>({});
 
   // Load data from localStorage after hydration
-  React.useEffect(() => {
+  if (isClient && !isHydrated) {
     const storedData = searchStorage.load();
 
     // Apply stored data with defaults (searchStorage.load() already handles defaults and validation)
@@ -106,24 +109,15 @@ export function useReservationForm() {
     setReturnTime(storedData.returnTime ?? null);
 
     setIsHydrated(true);
-  }, []);
+  }
 
   // Auto-fill personal info when user data is available
-  React.useEffect(() => {
-    if (user && currentUser && isHydrated) {
-      setPersonalInfo((prev) => ({
-        ...prev,
-        name: prev.name || currentUser.name || user.fullName || "",
-        email:
-          prev.email ||
-          currentUser.email ||
-          user.primaryEmailAddress?.emailAddress ||
-          "",
-        phone: prev.phone || currentUser.phone || "",
-        flightNumber: prev.flightNumber || "", // Keep existing flight number if any
-      }));
-    }
-  }, [user, currentUser, isHydrated]);
+  useContactAutofill({
+    user,
+    currentUser,
+    enabled: isHydrated,
+    setContact: setPersonalInfo,
+  });
 
   // Save changes to localStorage when form data changes (only after hydration)
   React.useEffect(() => {

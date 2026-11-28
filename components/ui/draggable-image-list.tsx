@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import { useState } from "react";
 import {
   DndContext,
   closestCenter,
@@ -101,7 +101,7 @@ function SortableImageItem({
       {imageUrl ? (
         <Image
           src={imageUrl}
-          alt="Vehicle image"
+          alt={item.isMain ? "Main vehicle upload" : "Vehicle upload"}
           width={200}
           height={200}
           quality={60}
@@ -176,6 +176,17 @@ interface DraggableImageListProps {
   className?: string;
 }
 
+function toDraggableItems(
+  images: Id<"_storage">[],
+  mainImageId: Id<"_storage"> | undefined,
+): DraggableImageItem[] {
+  return images.map((imageId, index) => ({
+    id: `image-${index}-${imageId}`,
+    imageId,
+    isMain: imageId === mainImageId,
+  }));
+}
+
 export function DraggableImageList({
   images,
   mainImageId,
@@ -188,24 +199,19 @@ export function DraggableImageList({
   showMainButton = true,
   className,
 }: DraggableImageListProps) {
-  const [items, setItems] = useState<DraggableImageItem[]>(() =>
-    images.map((imageId, index) => ({
-      id: `image-${index}-${imageId}`,
-      imageId,
-      isMain: imageId === mainImageId,
-    })),
+  const [items, setItems] = useState(() =>
+    toDraggableItems(images, mainImageId),
   );
 
-  // Update items when props change
-  React.useEffect(() => {
-    setItems(
-      images.map((imageId, index) => ({
-        id: `image-${index}-${imageId}`,
-        imageId,
-        isMain: imageId === mainImageId,
-      })),
-    );
-  }, [images, mainImageId]);
+  // Rebuild items when props change
+  const [syncedProps, setSyncedProps] = useState({ images, mainImageId });
+  if (
+    images !== syncedProps.images ||
+    mainImageId !== syncedProps.mainImageId
+  ) {
+    setSyncedProps({ images, mainImageId });
+    setItems(toDraggableItems(images, mainImageId));
+  }
 
   const sensors = useSensors(
     useSensor(PointerSensor, {

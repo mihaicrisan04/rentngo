@@ -1,10 +1,10 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import { BlogContent } from "./blog-content";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Clock, Calendar, User } from "lucide-react";
+import { useToday } from "@/hooks/use-today";
 
 interface BlogPreviewProps {
   title: string;
@@ -21,12 +21,8 @@ export function BlogPreview({
   readingTime,
   tags,
 }: BlogPreviewProps) {
-  // Mock publish date for the editor preview; read the clock only after
-  // hydration so the prerendered shell stays time-independent.
-  const [previewDate, setPreviewDate] = useState("");
-  useEffect(() => {
-    setPreviewDate(new Date().toLocaleDateString());
-  }, []);
+  // Mock publish date for the editor preview
+  const previewDate = useToday()?.toLocaleDateString() ?? "";
 
   return (
     <div className="space-y-6">

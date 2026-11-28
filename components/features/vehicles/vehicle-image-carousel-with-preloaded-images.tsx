@@ -47,20 +47,25 @@ export function VehicleImageCarouselWithPreloadedImages({
       mainApi.scrollTo(selected);
     };
 
+    const syncCurrent = () => setCurrent(mainApi.selectedScrollSnap());
+
     mainApi.on("select", handleMainSelect);
+    mainApi.on("reInit", syncCurrent);
     thumbApi.on("select", handleThumbSelect);
 
     return () => {
       mainApi.off("select", handleMainSelect);
+      mainApi.off("reInit", syncCurrent);
       thumbApi.off("select", handleThumbSelect);
     };
   }, [mainApi, thumbApi]);
 
+  // Back to the first image when the gallery changes; the listeners above
+  // keep `current` in step
   React.useEffect(() => {
     if (images && images.length > 0 && mainApi && thumbApi) {
       mainApi.scrollTo(0);
       thumbApi.scrollTo(0);
-      setCurrent(0);
     }
   }, [images, mainApi, thumbApi]);
 
@@ -82,7 +87,7 @@ export function VehicleImageCarouselWithPreloadedImages({
                       {url ? (
                         <Image
                           src={url}
-                          alt={`${vehicleName} - Image ${index + 1}`}
+                          alt={`${vehicleName} (${index + 1}/${images.length})`}
                           fill
                           style={{ objectFit: "cover" }}
                           sizes="(max-width: 1024px) 100vw, 50vw"

@@ -73,12 +73,16 @@ export function MapboxLocationSearch({
 
   const accessToken = process.env.NEXT_PUBLIC_MAPBOX_ACCESS_TOKEN || "";
 
-  React.useEffect(() => {
-    if (searchValue.length < 2) {
+  const changeSearchValue = React.useCallback((next: string) => {
+    setSearchValue(next);
+    if (next.length < 2) {
       setSuggestions([]);
       setLoading(false);
-      return;
     }
+  }, []);
+
+  React.useEffect(() => {
+    if (searchValue.length < 2) return;
 
     // Stale-response guard: without it, fast typing over a slow network can
     // resolve requests out of order and display suggestions for an older
@@ -143,17 +147,15 @@ export function MapboxLocationSearch({
       }
 
       setOpen(false);
-      setSearchValue("");
-      setSuggestions([]);
+      changeSearchValue("");
     },
-    [locale, onSelect, t, getSessionToken],
+    [locale, onSelect, t, getSessionToken, changeSearchValue],
   );
 
   const handleClear = React.useCallback(() => {
     onSelect(null);
-    setSearchValue("");
-    setSuggestions([]);
-  }, [onSelect]);
+    changeSearchValue("");
+  }, [onSelect, changeSearchValue]);
 
   if (!accessToken) {
     return (
@@ -197,7 +199,6 @@ export function MapboxLocationSearch({
           <Button
             id={id}
             variant="outline"
-            role="combobox"
             aria-expanded={open}
             disabled={disabled}
             className={cn(
@@ -224,7 +225,7 @@ export function MapboxLocationSearch({
             <CommandInput
               placeholder={t("locationSearchPlaceholder")}
               value={searchValue}
-              onValueChange={setSearchValue}
+              onValueChange={changeSearchValue}
               className="truncate"
             />
             <CommandList>

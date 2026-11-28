@@ -3,7 +3,7 @@
 import * as React from "react";
 import mapboxgl from "mapbox-gl";
 import "mapbox-gl/dist/mapbox-gl.css";
-import { getMapboxToken } from "@/lib/mapbox";
+import { getMapboxToken, isMapboxConfigured } from "@/lib/mapbox";
 import { cn } from "@/lib/utils";
 
 interface Coordinates {
@@ -31,19 +31,14 @@ export function TransferRouteMap({
   const mapContainerRef = React.useRef<HTMLDivElement>(null);
   const mapRef = React.useRef<mapboxgl.Map | null>(null);
   const [isLoaded, setIsLoaded] = React.useState(false);
-  const [error, setError] = React.useState<string | null>(null);
+  const error = isMapboxConfigured() ? null : "Mapbox token not configured";
 
   React.useEffect(() => {
-    if (!mapContainerRef.current || mapRef.current) return;
-
-    let accessToken: string;
-    try {
-      accessToken = getMapboxToken();
-    } catch {
-      setError("Mapbox token not configured");
+    if (!mapContainerRef.current || mapRef.current || !isMapboxConfigured()) {
       return;
     }
 
+    const accessToken = getMapboxToken();
     mapboxgl.accessToken = accessToken;
 
     const map = new mapboxgl.Map({

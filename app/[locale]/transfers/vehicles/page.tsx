@@ -24,8 +24,11 @@ export default function TransferVehiclesPage() {
   const tCommon = useTranslations("common");
 
   const { searchData, isHydrated } = useTransferSearch();
-  const [selectedVehicleId, setSelectedVehicleId] =
+  const [pickedVehicleId, setPickedVehicleId] =
     React.useState<Id<"vehicles"> | null>(null);
+  // An explicit pick wins over the one restored from the stored search
+  const selectedVehicleId =
+    pickedVehicleId ?? searchData?.selectedVehicleId ?? null;
   const [vehicles, setVehicles] = React.useState<TransferVehicle[]>([]);
 
   const selectedVehicle = React.useMemo(
@@ -39,12 +42,6 @@ export default function TransferVehiclesPage() {
     },
     [],
   );
-
-  React.useEffect(() => {
-    if (searchData?.selectedVehicleId) {
-      setSelectedVehicleId(searchData.selectedVehicleId);
-    }
-  }, [searchData]);
 
   React.useEffect(() => {
     if (isHydrated && selectedVehicleId) {
@@ -63,7 +60,7 @@ export default function TransferVehiclesPage() {
   };
 
   const handleSelectVehicle = (vehicleId: Id<"vehicles">) => {
-    setSelectedVehicleId(vehicleId);
+    setPickedVehicleId(vehicleId);
   };
 
   if (!isHydrated) {

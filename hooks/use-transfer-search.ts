@@ -1,4 +1,5 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
+import { useIsClient } from "@/hooks/use-is-client";
 import {
   transferStorage,
   type LocationData,
@@ -29,13 +30,15 @@ interface UseTransferSearchReturn {
 }
 
 export function useTransferSearch(): UseTransferSearchReturn {
+  const isClient = useIsClient();
   const [searchData, setSearchData] = useState<TransferSearchData | null>(null);
   const [isHydrated, setIsHydrated] = useState(false);
 
-  useEffect(() => {
+  // Load from localStorage once hydration has finished
+  if (isClient && !isHydrated) {
     setSearchData(transferStorage.load());
     setIsHydrated(true);
-  }, []);
+  }
 
   return { searchData, isHydrated };
 }
