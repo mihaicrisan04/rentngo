@@ -1,9 +1,11 @@
 "use client";
 
 import { useState } from "react";
-import { useQuery } from "convex/react";
+import { useAction, useQuery } from "convex/react";
+import { ConvexError } from "convex/values";
 import { api } from "@/convex/_generated/api";
 import { Id } from "@/convex/_generated/dataModel";
+import { CUSTOMER_MESSAGE_EMAIL_TYPES } from "@/convex/validators";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
@@ -38,12 +40,9 @@ import { toast } from "sonner";
 import { Mail, Send } from "lucide-react";
 
 const emailSchema = z.object({
-  emailType: z.enum(
-    ["modification", "confirmation", "cancellation", "reminder"],
-    {
-      error: "Email type is required",
-    },
-  ),
+  emailType: z.enum(CUSTOMER_MESSAGE_EMAIL_TYPES, {
+    error: "Email type is required",
+  }),
   subject: z.string().min(1, "Subject is required"),
   message: z.string().min(1, "Message is required"),
 });
@@ -72,6 +71,7 @@ export function ReservationEmailDialog({
     reservation?.vehicleId ? { id: reservation.vehicleId } : "skip",
   );
 
+  const sendEmail = useAction(api.emails.sendCustomerReservationEmail);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const form = useForm<EmailFormData>({
@@ -176,52 +176,26 @@ Rent'n Go Team`,
   };
 
   const onSubmit = async (values: EmailFormData) => {
-    if (!reservation || !vehicle) return;
-
     setIsSubmitting(true);
 
     try {
-      // Prepare reservation data for the email template
-      const reservationData = {
-        id: reservationId,
-        vehicle: `${vehicle.make} ${vehicle.model} (${vehicle.year})`,
-        dates: `${new Date(reservation.startDate).toLocaleDateString()} - ${new Date(reservation.endDate).toLocaleDateString()}`,
-        pickup: `${reservation.pickupLocation} at ${reservation.pickupTime}`,
-        return: `${reservation.restitutionLocation} at ${reservation.restitutionTime}`,
-        totalPrice: reservation.totalPrice.toFixed(2),
-      };
-
-      // Send email via our API route
-      const response = await fetch("/api/send/reservation-email", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          to: reservation.customerInfo.email,
-          subject: values.subject,
-          message: values.message,
-          emailType: values.emailType,
-          reservationData: reservationData,
-        }),
+      const result = await sendEmail({
+        reservationId,
+        emailType: values.emailType,
+        subject: values.subject,
+        message: values.message,
       });
 
-      const result = await response.json();
-
-      if (!response.ok) {
-        throw new Error(result.error || "Failed to send email");
-      }
-
-      toast.success("Email sent successfully", {
-        description: `${values.emailType} email sent to ${reservation.customerInfo.email}`,
+      toast.success("Email queued for delivery", {
+        description: `${values.emailType} email to ${result.recipient} is queued and will be sent shortly`,
         duration: 5000,
         action: {
           label: "View Details",
           onClick: () => {
             console.log("Email details:", {
-              messageId: result.messageId,
+              emailId: result.emailId,
               emailType: values.emailType,
-              recipient: reservation.customerInfo.email,
+              recipient: result.recipient,
             });
           },
         },
@@ -233,8 +207,8 @@ Rent'n Go Team`,
       console.error("Error sending email:", error);
       toast.error("Failed to send email", {
         description:
-          error instanceof Error
-            ? error.message
+          error instanceof ConvexError
+            ? String(error.data)
             : "An unexpected error occurred",
         duration: 5000,
       });
