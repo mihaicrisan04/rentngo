@@ -4,21 +4,15 @@ on:
   pull_request:
     branches: [main, develop]
   push:
-    branches: [develop]
+    branches: [develop, main]
 
+# PR runs cancel each other; push runs never do, so a deploy is never cut off mid-way.
 concurrency:
-  group: ci-${{ github.ref }}
-  cancel-in-progress: true
+  group: ci-${{ github.event_name == 'pull_request' && github.ref || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 permissions:
   contents: read
-
-env:
-  NEXT_TELEMETRY_DISABLED: 1
-  # Public develop deployment URL; the build fetches from it to prerender pages.
-  NEXT_PUBLIC_CONVEX_URL: https://fortunate-retriever-189.convex.cloud
-  # Only presence-checked when the build loads the reservation-email route.
-  RESEND_API_KEY: re_ci_placeholder
 
 jobs:
   check:
@@ -33,10 +27,17 @@ jobs:
           - { name: Format, script: "format:check" }
           - { name: Lint, script: lint }
           - { name: Build, script: build }
+    env:
+      NEXT_TELEMETRY_DISABLED: 1
+      # Build prerenders against the develop Convex deployment, so a PR that needs
+      # new build-time queries fails Build until develop is deployed.
+      NEXT_PUBLIC_CONVEX_URL: https://fortunate-retriever-189.convex.cloud
+      # Only presence-checked when the build loads the reservation-email route.
+      RESEND_API_KEY: re_ci_placeholder
     steps:
       - uses: actions/checkout@v7
 
-      - uses: jdx/mise-action@v5
+      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78 # v5.3.0
         with:
           install_args: node bun
 
@@ -47,3 +48,55 @@ jobs:
         run: bun run ${{ matrix.script }}
         # oxlint still reports pre-existing errors, so lint reports without gating until they are fixed.
         continue-on-error: ${{ matrix.script == 'lint' }}
+
+  deploy:
+    name: Deploy ${{ github.ref_name == 'main' && 'production' || 'dev.rngo.ro' }}
+    needs: check
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    concurrency:
+      group: deploy-${{ github.ref_name }}
+      cancel-in-progress: false
+    env:
+      VERCEL_ORG_ID: team_J7QK7V1zDhYikAYG8SzeFSCX
+      VERCEL_PROJECT_ID: prj_pqfJrYGCubel9SL8OCUAEcdjd5xS
+    steps:
+      # Re-running an old run must not roll the environment back to an older commit.
+      - name: Check commit is still the branch tip
+        id: tip
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tip="$(gh api "repos/${GITHUB_REPOSITORY}/commits/${GITHUB_REF_NAME}" --jq .sha)"
+          if [ "$tip" = "$GITHUB_SHA" ]; then
+            echo "current=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::notice::Skipping deploy: ${GITHUB_SHA} is no longer the tip of ${GITHUB_REF_NAME} (${tip})."
+          fi
+
+      - uses: actions/checkout@v7
+        if: steps.tip.outputs.current == 'true'
+
+      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78 # v5.3.0
+        if: steps.tip.outputs.current == 'true'
+        with:
+          install_args: node
+
+      - name: Install Vercel CLI
+        if: steps.tip.outputs.current == 'true'
+        run: npm install --global --ignore-scripts vercel@65.15.0 && mise reshim
+
+      # Always --environment, never --target: --target preview once produced a production deploy.
+      - name: Deploy preview and alias dev.rngo.ro
+        if: steps.tip.outputs.current == 'true' && github.ref_name == 'develop'
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+        run: |
+          url="$(vercel deploy --yes --environment preview)"
+          vercel alias set "$url" dev.rngo.ro --scope "$VERCEL_ORG_ID"
+
+      - name: Deploy production
+        if: steps.tip.outputs.current == 'true' && github.ref_name == 'main'
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+        run: vercel deploy --yes --prod
