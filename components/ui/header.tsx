@@ -234,9 +234,10 @@ export function Header({ logo }: HeaderProps) {
 
               <Show when="signed-in">
                 {/* Profile row — matching the nav link style; the link
-                    stretches over the whole row, avatar included */}
+                    stretches over the row, the avatar stays above it so its
+                    account menu (sign out) still opens */}
                 <div className="relative flex items-center gap-4 px-4 py-3.5 rounded-2xl bg-muted/50 has-[a:active]:bg-muted">
-                  <div className="[&_button]:h-10 [&_button]:w-10 [&_button]:rounded-xl [&_img]:h-10 [&_img]:w-10">
+                  <div className="relative z-10 [&_button]:h-10 [&_button]:w-10 [&_button]:rounded-xl [&_img]:h-10 [&_img]:w-10">
                     <UserButton />
                   </div>
                   <Link

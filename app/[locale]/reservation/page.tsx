@@ -57,10 +57,18 @@ function ReservationPageContent() {
   const vehicleIdFromUrl = searchParams.get(
     "vehicleId",
   ) as Id<"vehicles"> | null;
-  const vehicleIdReady = useIsClient();
-  const vehicleId = vehicleIdReady
-    ? (vehicleIdFromUrl ?? reservationVehicle.get())
-    : null;
+  const isClient = useIsClient();
+  // Resolved once per URL and then kept, so clearing storage after a
+  // successful booking doesn't blank the page before navigation
+  const [vehicleId, setVehicleId] = React.useState<Id<"vehicles"> | null>(null);
+  const [resolvedFor, setResolvedFor] = React.useState<URLSearchParams | null>(
+    null,
+  );
+  if (isClient && resolvedFor !== searchParams) {
+    setResolvedFor(searchParams);
+    setVehicleId(vehicleIdFromUrl ?? reservationVehicle.get());
+  }
+  const vehicleIdReady = resolvedFor !== null;
 
   React.useEffect(() => {
     if (!vehicleIdFromUrl) return;

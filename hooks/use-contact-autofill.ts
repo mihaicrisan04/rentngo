@@ -11,16 +11,23 @@ interface ContactFields {
 type ClerkUser = ReturnType<typeof useUser>["user"];
 type AccountUser = Doc<"users"> | null | undefined;
 
-interface UseContactAutofillOptions<T extends ContactFields> {
+interface AutofillSource {
   user: ClerkUser;
   currentUser: AccountUser;
   enabled: boolean;
+}
+
+interface UseContactAutofillOptions<
+  T extends ContactFields,
+> extends AutofillSource {
   setContact: React.Dispatch<React.SetStateAction<T>>;
 }
 
 /**
  * Fills empty contact fields from the signed-in account whenever the account
  * data changes, without overwriting anything the visitor already typed.
+ * `setContact` runs during render, so it must be the calling component's own
+ * state setter.
  */
 export function useContactAutofill<T extends ContactFields>({
   user,
@@ -28,17 +35,17 @@ export function useContactAutofill<T extends ContactFields>({
   enabled,
   setContact,
 }: UseContactAutofillOptions<T>) {
-  const [appliedFor, setAppliedFor] = React.useState<
-    [ClerkUser, AccountUser, boolean] | null
-  >(null);
+  const [appliedFor, setAppliedFor] = React.useState<AutofillSource | null>(
+    null,
+  );
 
   if (
     appliedFor === null ||
-    appliedFor[0] !== user ||
-    appliedFor[1] !== currentUser ||
-    appliedFor[2] !== enabled
+    appliedFor.user !== user ||
+    appliedFor.currentUser !== currentUser ||
+    appliedFor.enabled !== enabled
   ) {
-    setAppliedFor([user, currentUser, enabled]);
+    setAppliedFor({ user, currentUser, enabled });
     if (user && currentUser && enabled) {
       setContact((prev) => ({
         ...prev,
