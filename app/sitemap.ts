@@ -1,5 +1,7 @@
 import { MetadataRoute } from "next";
-import { fetchQuery } from "convex/nextjs";
+import { cacheLife, cacheTag } from "next/cache";
+import { BLOG_POSTS_CACHE_TAG } from "@/lib/cache-tags";
+import { fetchStaticQuery } from "@/lib/convex-static";
 import { api } from "@/convex/_generated/api";
 import { COMPANY } from "@/lib/company";
 import { carsPathWithoutLocale } from "@/lib/localized-routes";
@@ -44,9 +46,12 @@ function bilingualEntry(
 }
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  "use cache";
+  cacheLife("hours");
+  cacheTag(BLOG_POSTS_CACHE_TAG);
   const [blogSlugs, vehicles] = await Promise.all([
-    fetchQuery(api.blogs.getAlternateSlugs),
-    fetchQuery(api.vehicles.getAllVehicles),
+    fetchStaticQuery(api.blogs.getAlternateSlugs),
+    fetchStaticQuery(api.vehicles.getAllVehicles),
   ]);
 
   const blogUrls = blogSlugs.flatMap((blog) =>

@@ -1,5 +1,6 @@
 import { carsPath } from "@/lib/localized-routes";
-import { fetchQuery } from "convex/nextjs";
+import { cacheLife } from "next/cache";
+import { fetchStaticQuery } from "@/lib/convex-static";
 import { api } from "@/convex/_generated/api";
 import { COMPANY } from "@/lib/company";
 
@@ -63,10 +64,16 @@ function formatVehicleLine(vehicle: {
   return `- ${label}${suffix}`;
 }
 
+async function getFleetSummary() {
+  "use cache";
+  cacheLife("hours");
+  return fetchStaticQuery(api.vehicles.getFleetSummary);
+}
+
 export async function GET() {
   let fleetSection = "";
   try {
-    const fleet = await fetchQuery(api.vehicles.getFleetSummary);
+    const fleet = await getFleetSummary();
     if (fleet.length > 0) {
       fleetSection = ["## Fleet", "", ...fleet.map(formatVehicleLine), ""].join(
         "\n",
