@@ -1,9 +1,8 @@
 import { MetadataRoute } from "next";
 import { fetchQuery } from "convex/nextjs";
 import { api } from "@/convex/_generated/api";
+import { COMPANY } from "@/lib/company";
 import { carsPathWithoutLocale } from "@/lib/localized-routes";
-
-const BASE_URL = "https://rngo.ro";
 
 interface LocalizedPaths {
   ro: string;
@@ -36,8 +35,8 @@ function bilingualEntry(
     priority: number;
   },
 ): MetadataRoute.Sitemap {
-  const roUrl = `${BASE_URL}/ro${paths.ro}`;
-  const enUrl = `${BASE_URL}/en${paths.en}`;
+  const roUrl = `${COMPANY.baseUrl}/ro${paths.ro}`;
+  const enUrl = `${COMPANY.baseUrl}/en${paths.en}`;
   const alternates = {
     languages: { "ro-RO": roUrl, "en-US": enUrl, "x-default": roUrl },
   };

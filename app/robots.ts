@@ -1,4 +1,5 @@
 import { MetadataRoute } from "next";
+import { COMPANY } from "@/lib/company";
 import { IS_PRODUCTION_DEPLOYMENT } from "@/lib/env";
 
 const DISALLOWED_PATHS = ["/admin/", "/api/"];
@@ -63,6 +64,6 @@ export default function robots(): MetadataRoute.Robots {
         disallow: DISALLOWED_PATHS,
       },
     ],
-    sitemap: "https://rngo.ro/sitemap.xml",
+    sitemap: `${COMPANY.baseUrl}/sitemap.xml`,
   };
 }

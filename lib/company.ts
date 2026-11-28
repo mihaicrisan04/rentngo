@@ -18,12 +18,14 @@ const SOCIAL_PROFILES = {
   tiktok: "https://www.tiktok.com/@rentn.go",
 } as const;
 
+const BASE_URL = "https://rngo.ro";
+
 export const COMPANY = {
   name: "Rent'n Go",
   alternateName: "Rent'n Go Cluj-Napoca",
   legalName: "Rent'n Go Prodexa S.R.L.",
-  baseUrl: "https://rngo.ro",
-  logoUrl: "https://rngo.ro/logo.png",
+  baseUrl: BASE_URL,
+  logoUrl: `${BASE_URL}/logo.png`,
   email: "office@rngo.ro",
   phone: {
     /** Format used in schema.org markup */

@@ -1,4 +1,5 @@
 import { Blog } from "@/types/blog";
+import { COMPANY } from "@/lib/company";
 import { jsonLdScriptContent } from "@/lib/metadata";
 
 interface BlogStructuredDataProps {
@@ -33,12 +34,12 @@ export function BlogStructuredData({
       name: "Rent'n Go Cluj",
       logo: {
         "@type": "ImageObject",
-        url: "https://rngo.ro/logo.png",
+        url: COMPANY.logoUrl,
       },
     },
     mainEntityOfPage: {
       "@type": "WebPage",
-      "@id": `https://rngo.ro/${locale}/blog/${slug}`,
+      "@id": `${COMPANY.baseUrl}/${locale}/blog/${slug}`,
     },
     keywords: blog.tags?.join(", "),
     articleBody: blog.description,
@@ -74,19 +75,19 @@ export function BreadcrumbStructuredData({
         "@type": "ListItem",
         position: 1,
         name: "Home",
-        item: `https://rngo.ro/${locale}`,
+        item: `${COMPANY.baseUrl}/${locale}`,
       },
       {
         "@type": "ListItem",
         position: 2,
         name: "Blog",
-        item: `https://rngo.ro/${locale}/blog`,
+        item: `${COMPANY.baseUrl}/${locale}/blog`,
       },
       {
         "@type": "ListItem",
         position: 3,
         name: blog.title,
-        item: `https://rngo.ro/${locale}/blog/${slug}`,
+        item: `${COMPANY.baseUrl}/${locale}/blog/${slug}`,
       },
     ],
   };
