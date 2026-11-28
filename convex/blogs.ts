@@ -49,6 +49,15 @@ async function findBlogBySlug(
   );
 }
 
+export async function findPublishedBlogBySlug(
+  ctx: QueryCtx,
+  slug: string,
+  locale: "ro" | "en",
+): Promise<Doc<"blogs"> | null> {
+  const blog = await findBlogBySlug(ctx, slug, locale);
+  return blog?.status === "published" ? blog : null;
+}
+
 // Locale projection shared by every public read: picks the localized field
 // with legacy (pre-bilingual) fallback.
 function localizeBlog(blog: Doc<"blogs">, locale: "ro" | "en") {
@@ -250,7 +259,7 @@ export const getBySlug = query({
   handler: async (ctx, args) => {
     const { slug, locale } = args;
 
-    const blog = await findBlogBySlug(ctx, slug, locale);
+    const blog = await findPublishedBlogBySlug(ctx, slug, locale);
 
     if (!blog) return null;
 
@@ -496,7 +505,7 @@ export const getAlternateSlug = query({
   handler: async (ctx, args) => {
     const { slug, locale } = args;
 
-    const blog = await findBlogBySlug(ctx, slug, locale);
+    const blog = await findPublishedBlogBySlug(ctx, slug, locale);
 
     if (!blog) return null;
 
