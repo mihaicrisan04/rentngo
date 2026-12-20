@@ -26,7 +26,6 @@ await requireSymlink(".claude/plans", "../.agents/plans");
 
 const keptConvexSkills = await readKeptConvexSkills(root);
 const requiredSkills = [
-  "agent-browser",
   "working-with-convex",
   "working-with-plans",
   ...keptConvexSkills,

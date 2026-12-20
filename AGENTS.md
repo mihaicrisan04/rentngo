@@ -34,8 +34,8 @@ Run the narrowest relevant check while iterating, then the broader checks affect
 
 ## Browser Verification
 
-- Use the `agent-browser` skill for browser automation and UI verification. Isolated Chrome for Testing is the default.
-- When an existing authenticated session is required (Linear, GitHub, Clerk or Vercel dashboards, deployed sites), use the global `use-my-computer` skill: it drives the user's Aside browser.
+- Use the global `use-my-computer` skill for browser automation and UI verification: the T3 preview for the app itself, the user's Aside browser when an existing authenticated session is required (Linear, GitHub, Clerk or Vercel dashboards).
+- Verify the resulting state after every interaction; do not treat a click as proof of success.
 - Verify user-visible changes on desktop and mobile. Check both locales when routing, copy, formatting, or localized behavior changes.
 - Save temporary screenshots and recordings under `.agents/artifacts/`; do not commit them unless requested.
 
