@@ -11,7 +11,7 @@ Linear is the source of truth for issue status, priority, assignment, and roadma
 ## Before planning or implementation
 
 1. Identify the Linear issue ID. Do not start status-sensitive planned work without one unless the user explicitly asks for an untracked investigation.
-2. Check the issue in Linear. Use configured Linear tooling when available; otherwise load `dia-browser` for an authenticated session.
+2. Check the issue in Linear. Use configured Linear tooling when available; otherwise open Linear through the global `use-my-computer` skill (Aside, authenticated session).
 3. If Linear is inaccessible, say so. Verify current code and Git history, but do not infer or change authoritative issue status.
 4. Check `.agents/plans/README.md` and any matching local plan for historical context.
 5. Treat stale implementation details as hypotheses until verified against current code.
